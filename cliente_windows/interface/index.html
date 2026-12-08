@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#242424">
+
+    <title>Palco em Cena</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="cliente.css">
+</head>
+
+<body>
+    <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo</a>
+
+    <header class="topbar">
+        <div class="header-left">
+            <a class="brand" href="#" id="marca-inicio" aria-label="Palco em Cena">
+                <span class="brand-mark">P</span>
+                <span>Palco em Cena</span>
+            </a>
+
+            <nav id="navegacao-principal" class="cliente-nav" hidden aria-label="Navegação principal">
+                <button type="button" class="cliente-nav-item ativo" data-view="inicio">Início</button>
+                <button type="button" class="cliente-nav-item" data-view="usuarios" data-perfil="admin">Usuários</button>
+                <button type="button" class="cliente-nav-item" data-view="turmas" data-perfil="equipe">Turmas</button>
+                <button type="button" class="cliente-nav-item" data-view="apresentacoes">Apresentações</button>
+                <button type="button" class="cliente-nav-item" data-view="avaliacoes">Avaliações</button>
+            </nav>
+        </div>
+
+        <div class="cliente-header-acoes" id="acoes-cabecalho" hidden>
+            <div class="cliente-conexao" id="indicador-conexao">
+                <span class="cliente-conexao-ponto"></span>
+                <span id="texto-conexao">Aguardando conexão</span>
+            </div>
+
+            <button type="button" class="button button-secondary" id="botao-sincronizar" aria-busy="false">
+                <span aria-hidden="true">↻</span>
+                Sincronizar
+            </button>
+
+            <button type="button" class="button button-quiet" id="botao-sair">
+                Sair
+            </button>
+        </div>
+    </header>
+
+    <main class="container" id="conteudo-principal" tabindex="-1">
+        <section id="tela-login" class="cliente-auth-layout">
+            <div class="cliente-apresentacao">
+                <span class="eyebrow">AVALIAÇÃO E EVOLUÇÃO ARTÍSTICA</span>
+                <h1>Cada apresentação é uma oportunidade de evoluir.</h1>
+                <p class="muted">
+                    Acompanhe apresentações, avaliações e o desenvolvimento artístico dos participantes.
+                </p>
+                <div class="cliente-apresentacao-detalhe">
+                    <span>PALCO EM CENA</span>
+                    <p>Desenvolvimento artístico em foco.</p>
+                </div>
+            </div>
+
+            <div class="panel cliente-login-card">
+                <div class="cliente-login-titulo">
+                    <span class="tag">Área de acesso</span>
+                    <h2>Bem-vindo!</h2>
+                    <p class="muted">Entre com sua conta para continuar.</p>
+                </div>
+
+                <form id="form-login">
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" name="email" placeholder="seu@email.com"
+                            autocomplete="username" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" name="senha" placeholder="Digite sua senha"
+                            autocomplete="current-password" required>
+                    </div>
+
+                    <button type="submit" id="botao-entrar" class="button button-primary full" aria-busy="false">
+                        Entrar
+                    </button>
+
+                    <div id="mensagem-login" class="cliente-mensagem" role="alert"></div>
+                </form>
+
+                <div class="cliente-login-rodape">
+                    <span>O cadastro de usuários é realizado pela administração do teatro.</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="tela-inicial" hidden>
+            <section id="view-inicio" class="cliente-view">
+                <section class="welcome cliente-welcome">
+                    <div>
+                        <span class="eyebrow">PAINEL PRINCIPAL</span>
+                        <h1 id="nome-usuario">Bem-vindo!</h1>
+                        <p class="muted" id="perfil-usuario">Seu espaço de desenvolvimento artístico.</p>
+                    </div>
+                </section>
+
+                <div id="mensagem-conexao" class="cliente-mensagem-conexao" role="status" aria-live="polite"></div>
+
+                <section class="cliente-resumo">
+                    <div class="cliente-resumo-card">
+                        <div class="cliente-resumo-icone"><span aria-hidden="true">♧</span></div>
+                        <div>
+                            <span class="cliente-resumo-numero" id="total-turmas">0</span>
+                            <span class="cliente-resumo-legenda">Turmas</span>
+                        </div>
+                    </div>
+
+                    <div class="cliente-resumo-card">
+                        <div class="cliente-resumo-icone"><span aria-hidden="true">✦</span></div>
+                        <div>
+                            <span class="cliente-resumo-numero" id="total-apresentacoes">0</span>
+                            <span class="cliente-resumo-legenda">Apresentações</span>
+                        </div>
+                    </div>
+
+                    <div class="cliente-resumo-card">
+                        <div class="cliente-resumo-icone"><span aria-hidden="true">✓</span></div>
+                        <div>
+                            <span class="cliente-resumo-numero" id="total-avaliacoes">0</span>
+                            <span class="cliente-resumo-legenda">Avaliações</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="cliente-secao">
+                    <div class="cliente-secao-titulo">
+                        <div>
+                            <span class="eyebrow">NAVEGAÇÃO</span>
+                            <h2>Acessos rápidos</h2>
+                        </div>
+                    </div>
+                    <div id="atalhos-perfil" class="dashboard-grid"></div>
+                </section>
+
+                <section class="cliente-sincronizacao">
+                    <div>
+                        <span class="eyebrow">DADOS DO APLICATIVO</span>
+                        <h3>Sincronização</h3>
+                        <p class="muted" id="ultima-sincronizacao">Aguardando primeira sincronização.</p>
+                    </div>
+                </section>
+            </section>
+
+            <section id="view-usuarios" class="cliente-view" hidden>
+                <div class="cliente-view-cabecalho">
+                    <button type="button" class="button button-secondary cliente-voltar" data-back-view="inicio">
+                        ← Início
+                    </button>
+                    <div>
+                        <span class="eyebrow">ADMINISTRAÇÃO</span>
+                        <h1>Usuários</h1>
+                        <p class="muted">Cadastre, edite e gerencie contas e turmas dos alunos.</p>
+                    </div>
+                    <button type="button" id="botao-novo-usuario" class="button button-primary">
+                        + Novo usuário
+                    </button>
+                </div>
+
+                <form id="form-usuario" class="cliente-formulario" hidden>
+                    <input type="hidden" id="usuario-id">
+                    <div class="form-group">
+                        <label for="usuario-nome">Nome completo</label>
+                        <input type="text" id="usuario-nome" maxlength="120" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="usuario-email">E-mail</label>
+                        <input type="email" id="usuario-email" maxlength="180" required>
+                    </div>
+                    <div class="cliente-form-grid">
+                        <div class="form-group">
+                            <label for="usuario-perfil">Perfil</label>
+                            <select id="usuario-perfil" required>
+                                <option value="">Selecione</option>
+                                <option value="professor">Professor</option>
+                                <option value="aluno">Aluno</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="grupo-turma-usuario">
+                            <label for="usuario-turma">Turma do aluno</label>
+                            <select id="usuario-turma">
+                                <option value="">Selecione uma turma</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="usuario-senha" id="usuario-senha-label">Senha inicial</label>
+                        <input type="password" id="usuario-senha" minlength="8" autocomplete="new-password">
+                        <p class="hint" id="usuario-senha-hint">Mínimo de 8 caracteres.</p>
+                    </div>
+                    <div id="mensagem-formulario-usuario" class="cliente-mensagem" role="alert"></div>
+                    <div class="form-actions">
+                        <button type="button" id="cancelar-usuario" class="button button-quiet">Cancelar</button>
+                        <button type="submit" id="salvar-usuario" class="button button-primary">Salvar usuário</button>
+                    </div>
+                </form>
+
+                <div id="lista-usuarios" class="cliente-lista-grid"></div>
+            </section>
+
+            <section id="view-turmas" class="cliente-view" hidden>
+                <div class="cliente-view-cabecalho">
+                    <button type="button" class="button button-secondary cliente-voltar" data-back-view="inicio">
+                        ← Início
+                    </button>
+                    <div>
+                        <span class="eyebrow">ORGANIZAÇÃO DO TEATRO</span>
+                        <h1>Turmas</h1>
+                        <p class="muted">Consulte os grupos e seus participantes.</p>
+                    </div>
+                </div>
+                <div id="lista-turmas" class="cliente-turmas-grid"></div>
+                <div id="detalhe-turma" class="cliente-detalhe" hidden></div>
+            </section>
+
+            <section id="view-apresentacoes" class="cliente-view" hidden>
+                <div class="cliente-view-cabecalho">
+                    <button type="button" class="button button-secondary cliente-voltar" data-back-view="inicio">
+                        ← Início
+                    </button>
+                    <div>
+                        <span class="eyebrow">ACOMPANHAMENTO</span>
+                        <h1>Apresentações</h1>
+                        <p class="muted">Consulte as apresentações disponíveis para sua conta.</p>
+                    </div>
+                    <button type="button" id="botao-nova-apresentacao"
+                        class="button button-primary" data-perfil-escrita="equipe">
+                        + Nova apresentação
+                    </button>
+                </div>
+
+                <form id="form-apresentacao" class="cliente-formulario" hidden>
+                    <div class="cliente-form-grid">
+                        <div class="form-group">
+                            <label for="apresentacao-titulo">Título</label>
+                            <input type="text" id="apresentacao-titulo" maxlength="140" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="apresentacao-data">Data</label>
+                            <input type="date" id="apresentacao-data" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="apresentacao-descricao">Descrição</label>
+                        <textarea id="apresentacao-descricao" rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="apresentacao-participantes">Participantes</label>
+                        <select id="apresentacao-participantes" multiple size="6"></select>
+                        <p class="hint">Selecione um ou mais alunos ativos.</p>
+                    </div>
+                    <div id="mensagem-formulario-apresentacao" class="cliente-mensagem" role="alert"></div>
+                    <div class="form-actions">
+                        <button type="button" id="cancelar-apresentacao" class="button button-quiet">Cancelar</button>
+                        <button type="submit" id="salvar-apresentacao" class="button button-primary">
+                            Cadastrar apresentação
+                        </button>
+                    </div>
+                </form>
+
+                <div id="lista-apresentacoes" class="cliente-lista-grid"></div>
+                <div id="detalhe-apresentacao" class="cliente-detalhe" hidden></div>
+            </section>
+
+            <section id="view-avaliacoes" class="cliente-view" hidden>
+                <div class="cliente-view-cabecalho">
+                    <button type="button" class="button button-secondary cliente-voltar" data-back-view="inicio">
+                        ← Início
+                    </button>
+                    <div>
+                        <span class="eyebrow">DESENVOLVIMENTO ARTÍSTICO</span>
+                        <h1>Avaliações</h1>
+                        <p class="muted">Acompanhe os resultados publicados e observações.</p>
+                    </div>
+                </div>
+                <div id="lista-avaliacoes" class="cliente-lista-grid"></div>
+                <div id="detalhe-avaliacao" class="cliente-detalhe" hidden></div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="footer">
+        Palco em Cena · Desenvolvimento artístico em foco
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

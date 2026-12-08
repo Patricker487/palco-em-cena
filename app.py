@@ -23,11 +23,13 @@ def create_app():
     from routes.admin import admin_bp
     from routes.turmas import turmas_bp
     from routes.avaliacoes import avaliacoes_bp
+    from routes.api import api_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(turmas_bp)
     app.register_blueprint(avaliacoes_bp)
+    app.register_blueprint(api_bp)
 
     @app.cli.command("init-db")
     def init_db():

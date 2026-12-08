@@ -4,4 +4,5 @@ __pycache__/
 venv/
 .env
 instance/*.db
+cliente_windows/dados_locais.db
 .pytest_cache/

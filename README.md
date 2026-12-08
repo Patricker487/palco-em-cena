@@ -19,6 +19,10 @@ A plataforma permite que professores acompanhem a evolução dos alunos por meio
 - **Rascunhos e publicação:** avaliações podem ser salvas como rascunho e publicadas após revisão.
 - **Visualização de resultados:** consulta às avaliações conforme o perfil de acesso.
 - **Interface responsiva:** adaptação para computadores, tablets e celulares.
+- **Cliente nativo para Windows:** interface em PyWebView com navegação em telas independentes.
+- **Consulta offline:** cache local do último conjunto de dados autorizado pela API.
+- **Escrita online:** administração de usuários, apresentações e avaliações diretamente pelo servidor.
+- **Bloqueio offline:** cadastro e alteração de dados não são enviados sem conexão com o servidor.
 
 ## 👥 Perfis de acesso
 
@@ -52,6 +56,9 @@ Os professores também podem adicionar observações para registrar pontos posit
 - **HTML5** — estrutura das páginas.
 - **CSS3** — estilização e responsividade.
 - **Jinja2** — renderização de páginas dinâmicas.
+- **PyWebView** — janela nativa do cliente para Windows.
+- **Requests** — comunicação HTTP entre o cliente Windows e a API.
+- **Waitress** — servidor HTTP para uso em rede local.
 
 ## 📁 Estrutura do projeto
 
@@ -67,10 +74,21 @@ palco-em-cena/
 ├── routes/
 │   ├── __init__.py
 │   ├── admin.py
+│   ├── api.py
 │   ├── auth.py
 │   ├── avaliacoes.py
 │   ├── dashboard.py
 │   └── turmas.py
+│
+├── cliente_windows/
+│   ├── main.py
+│   ├── requirements.txt
+│   └── interface/
+│       ├── app.js
+│       ├── cliente.css
+│       ├── index.html
+│       └── css/
+│           └── style.css
 │
 ├── static/
 │   └── css/
@@ -91,6 +109,7 @@ palco-em-cena/
 ├── config.py
 ├── extensions.py
 ├── requirements.txt
+├── servidor.py
 └── README.md
 ```
 
@@ -153,10 +172,71 @@ Siga as instruções de inicialização do banco de dados descritas no arquivo `
 ### 7. Executar a aplicação
 
 ```bash
-python app.py
+.venv\Scripts\Activate.ps1
+python servidor.py
 ```
 
 Acesse no navegador o endereço local indicado pelo Flask no terminal.
+
+Para executar apenas durante o desenvolvimento, também é possível usar:
+
+```powershell
+python app.py
+```
+
+## 🔌 API REST
+
+A API utiliza o prefixo `/api/v1` e autenticação Bearer por token de sete dias.
+
+Endpoints implementados:
+
+| Método | Endpoint | Permissão |
+|---|---|---|
+| `GET` | `/api/v1/status` | Público |
+| `POST` | `/api/v1/auth/login` | Público |
+| `GET` | `/api/v1/auth/me` | Usuário autenticado |
+| `GET/POST` | `/api/v1/usuarios` | Administrador |
+| `PUT/PATCH` | `/api/v1/usuarios/<id>` | Administrador |
+| `POST` | `/api/v1/usuarios/<id>/alternar-status` | Administrador |
+| `GET` | `/api/v1/turmas` | Administrador ou professor |
+| `GET` | `/api/v1/turmas/<id>` | Administrador ou professor |
+| `GET/POST` | `/api/v1/apresentacoes` | Consulta autenticada; escrita por equipe |
+| `GET` | `/api/v1/avaliacoes` | Perfil autorizado |
+| `POST` | `/api/v1/apresentacoes/<id>/avaliacoes` | Administrador ou professor |
+| `POST` | `/api/v1/avaliacoes/<id>/publicar` | Administrador ou professor |
+| `GET` | `/api/v1/sync` | Usuário autenticado |
+
+As autorizações são validadas no servidor. Os filtros por perfil também são aplicados em `/api/v1/sync`, que fornece o conjunto autorizado ao cliente Windows.
+
+## 🖥️ Cliente Windows
+
+O cliente fica em `cliente_windows/` e utiliza PyWebView com HTML, CSS e JavaScript.
+
+Instale suas dependências em um ambiente separado:
+
+```powershell
+python -m venv cliente_windows\.venv
+cliente_windows\.venv\Scripts\Activate.ps1
+pip install -r cliente_windows\requirements.txt
+python cliente_windows\main.py
+```
+
+Por padrão, o cliente tenta acessar `http://127.0.0.1:5000`. O endereço pode ser alterado pela variável de ambiente:
+
+```powershell
+$env:PALCO_API_URL="http://IP-DO-SERVIDOR:5000"
+python cliente_windows\main.py
+```
+
+O cliente possui telas independentes para Início, Usuários, Turmas, Apresentações e Avaliações. A navegação, contadores e formulários seguem a mesma identidade visual e regras de perfil da aplicação web.
+
+### Modo offline
+
+- O cliente autentica contas previamente utilizadas com hash local.
+- Os dados da última sincronização ficam em `cliente_windows/dados_locais.db`.
+- Turmas, apresentações e avaliações são exibidas somente para leitura.
+- Cadastro, edição, publicação e ativação/desativação ficam bloqueados sem conexão.
+- O logout não apaga o cache nem a conta offline.
 
 ---
 
