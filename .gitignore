@@ -9,3 +9,7 @@ build/
 dist/
 PalcoEmCena*.spec
 .pytest_cache/
+cliente_mobile/.gradle/
+cliente_mobile/local.properties
+cliente_mobile/build/
+cliente_mobile/app/build/
