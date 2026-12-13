@@ -2,19 +2,19 @@
 setlocal
 cd /d "%~dp0"
 
-set "PYTHON=%~dp0.venv\Scripts\python.exe"
+set "PYTHON=%~dp0cliente_windows\.venv\Scripts\python.exe"
 
 if not exist "%PYTHON%" (
-    echo Ambiente virtual nao encontrado.
-    echo Crie-o com: python -m venv .venv
-    echo Depois instale: .venv\Scripts\python.exe -m pip install -r requirements-build.txt
+    echo Ambiente virtual do cliente Windows nao encontrado.
+    echo Crie-o com: python -m venv cliente_windows\.venv
+    echo Depois instale: cliente_windows\.venv\Scripts\python.exe -m pip install -r cliente_windows\requirements-build.txt
     exit /b 1
 )
 
 "%PYTHON%" -m PyInstaller --version >nul 2>nul
 if errorlevel 1 (
-    echo PyInstaller nao esta instalado neste ambiente.
-    echo Instale com: .venv\Scripts\python.exe -m pip install -r requirements-build.txt
+    echo PyInstaller nao esta instalado no ambiente do cliente.
+    echo Instale com: cliente_windows\.venv\Scripts\python.exe -m pip install -r cliente_windows\requirements-build.txt
     exit /b 1
 )
 
@@ -22,26 +22,21 @@ if errorlevel 1 (
     --clean ^
     --noconfirm ^
     --onedir ^
-    --console ^
-    --name PalcoEmCena ^
-    --add-data "templates;templates" ^
-    --add-data "static;static" ^
-    --collect-submodules routes ^
-    --collect-submodules models ^
-    servidor.py
+    --windowed ^
+    --name PalcoEmCenaWindows ^
+    --add-data "cliente_windows\interface;interface" ^
+    --collect-all webview ^
+    --collect-submodules clr_loader ^
+    --collect-submodules pythonnet ^
+    cliente_windows\main.py
 
 if errorlevel 1 (
-    echo Falha ao criar o executavel.
+    echo Falha ao criar o cliente Windows.
     exit /b 1
 )
 
-if not exist "dist\PalcoEmCena\.env.example" (
-    copy ".env.example" "dist\PalcoEmCena\.env.example" >nul
-)
-
 echo.
-echo Executavel criado em:
-echo %~dp0dist\PalcoEmCena\PalcoEmCena.exe
-echo.
-echo Configure SECRET_KEY em um arquivo .env junto ao executavel antes de iniciar.
+echo Aplicativo Windows criado em:
+echo %~dp0dist\PalcoEmCenaWindows\PalcoEmCenaWindows.exe
+echo O cache e as credenciais offline ficam em %%LOCALAPPDATA%%\PalcoEmCena\ClienteWindows.
 exit /b 0

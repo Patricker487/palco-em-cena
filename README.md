@@ -184,30 +184,38 @@ Para executar apenas durante o desenvolvimento, também é possível usar:
 python app.py
 ```
 
-### Criar o executável do servidor para Windows
+### Criar o aplicativo nativo para Windows
 
-No Windows, instale as dependências de build e execute o script:
+O aplicativo nativo é o cliente PyWebView em `cliente_windows/main.py`. Ele é empacotado em modo `--windowed`, abrindo a janela do Palco em Cena sem uma janela de console.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements-build.txt
+python -m venv cliente_windows\.venv
+cliente_windows\.venv\Scripts\python.exe -m pip install -r cliente_windows\requirements-build.txt
 .\build_windows.bat
 ```
 
-O executável e seus arquivos de suporte serão gerados em `dist/PalcoEmCena/`. Copie `.env.example` para `.env` nessa pasta e configure `SECRET_KEY` com um valor longo e aleatório. O servidor guarda o banco em `%LOCALAPPDATA%\PalcoEmCena\instance\palco.db`, separado dos arquivos temporários do empacotador.
+O cliente e seus arquivos de suporte serão gerados em `dist/PalcoEmCenaWindows/`. Distribua a pasta inteira, não somente o executável. O cliente se conecta ao servidor web; o endereço padrão é `http://127.0.0.1:5000` e pode ser alterado por `PALCO_API_URL`.
 
-Na primeira execução, inicialize o banco e crie as turmas e a conta administrativa:
+O cache e as credenciais offline do aplicativo empacotado ficam em `%LOCALAPPDATA%\PalcoEmCena\ClienteWindows`, fora dos arquivos temporários do PyInstaller.
+
+### Criar o executável do servidor para Windows
+
+O servidor é um processo separado do cliente nativo. Para empacotá-lo com console, instale as dependências de build no ambiente principal:
 
 ```powershell
-.\dist\PalcoEmCena\PalcoEmCena.exe init-db
-.\dist\PalcoEmCena\PalcoEmCena.exe migrar-turmas
-.\dist\PalcoEmCena\PalcoEmCena.exe create-admin
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\build_server_windows.bat
 ```
 
-Depois, inicie o servidor executando `PalcoEmCena.exe`. O terminal permanece aberto para mostrar mensagens e permitir encerrar com `Ctrl+C`.
+O executável do servidor será gerado em `dist/PalcoEmCenaServer/`. Copie `.env.example` para `.env` nessa pasta e defina uma `SECRET_KEY` longa e aleatória. Na primeira execução, inicialize a base de dados e crie a conta administrativa:
 
-O script cria uma distribuição em pasta (`--onedir`), não um executável isolado: mantenha a pasta inteira `dist/PalcoEmCena/` ao distribuir.
+```powershell
+.\dist\PalcoEmCenaServer\PalcoEmCenaServer.exe init-db
+.\dist\PalcoEmCenaServer\PalcoEmCenaServer.exe migrar-turmas
+.\dist\PalcoEmCenaServer\PalcoEmCenaServer.exe create-admin
+```
+
+Inicie o servidor executando `PalcoEmCenaServer.exe`; o terminal permanece aberto para mostrar mensagens e permitir encerrar com `Ctrl+C`. O banco fica em `%LOCALAPPDATA%\PalcoEmCena\instance\palco.db`.
 
 ## 🔌 API REST
 

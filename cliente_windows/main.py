@@ -2,6 +2,7 @@
 import os
 import json
 import sqlite3
+import sys
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -22,7 +23,18 @@ BASE_DIR = Path(__file__).resolve().parent
 INTERFACE_DIR = BASE_DIR / "interface"
 ARQUIVO_HTML = INTERFACE_DIR / "index.html"
 
-BANCO_LOCAL = BASE_DIR / "dados_locais.db"
+if getattr(sys, "frozen", False):
+    DATA_DIR = Path(
+        os.environ.get(
+            "LOCALAPPDATA",
+            Path.home() / "AppData" / "Local"
+        )
+    ) / "PalcoEmCena" / "ClienteWindows"
+else:
+    DATA_DIR = BASE_DIR
+
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+BANCO_LOCAL = DATA_DIR / "dados_locais.db"
 
 API_URL = os.environ.get(
     "PALCO_API_URL",
