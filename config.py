@@ -1,9 +1,21 @@
 import os
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-INSTANCE_DIR = BASE_DIR / "instance"
-INSTANCE_DIR.mkdir(exist_ok=True)
+
+if getattr(sys, "frozen", False):
+    DATA_DIR = Path(
+        os.environ.get(
+            "LOCALAPPDATA",
+            Path.home() / "AppData" / "Local"
+        )
+    ) / "PalcoEmCena"
+else:
+    DATA_DIR = BASE_DIR
+
+INSTANCE_DIR = DATA_DIR / "instance"
+INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 class Config:

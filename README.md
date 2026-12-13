@@ -184,6 +184,31 @@ Para executar apenas durante o desenvolvimento, também é possível usar:
 python app.py
 ```
 
+### Criar o executável do servidor para Windows
+
+No Windows, instale as dependências de build e execute o script:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-build.txt
+.\build_windows.bat
+```
+
+O executável e seus arquivos de suporte serão gerados em `dist/PalcoEmCena/`. Copie `.env.example` para `.env` nessa pasta e configure `SECRET_KEY` com um valor longo e aleatório. O servidor guarda o banco em `%LOCALAPPDATA%\PalcoEmCena\instance\palco.db`, separado dos arquivos temporários do empacotador.
+
+Na primeira execução, inicialize o banco e crie as turmas e a conta administrativa:
+
+```powershell
+.\dist\PalcoEmCena\PalcoEmCena.exe init-db
+.\dist\PalcoEmCena\PalcoEmCena.exe migrar-turmas
+.\dist\PalcoEmCena\PalcoEmCena.exe create-admin
+```
+
+Depois, inicie o servidor executando `PalcoEmCena.exe`. O terminal permanece aberto para mostrar mensagens e permitir encerrar com `Ctrl+C`.
+
+O script cria uma distribuição em pasta (`--onedir`), não um executável isolado: mantenha a pasta inteira `dist/PalcoEmCena/` ao distribuir.
+
 ## 🔌 API REST
 
 A API utiliza o prefixo `/api/v1` e autenticação Bearer por token de sete dias.

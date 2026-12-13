@@ -5,4 +5,7 @@ venv/
 .env
 instance/*.db
 cliente_windows/dados_locais.db
+build/
+dist/
+PalcoEmCena.spec
 .pytest_cache/

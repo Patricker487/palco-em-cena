@@ -1,43 +1,65 @@
 
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Caminho principal do projeto
-BASE_DIR = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False):
+    BASE_DIR = Path(sys.executable).resolve().parent
+else:
+    BASE_DIR = Path(__file__).resolve().parent
 
-# Carrega as configurações do arquivo .env
-load_dotenv(BASE_DIR / ".env")
+ARQUIVO_ENV = BASE_DIR / ".env"
+load_dotenv(ARQUIVO_ENV)
 
-# Verifica se existe uma chave secreta configurada
 if not os.environ.get("SECRET_KEY"):
     raise RuntimeError(
         "SECRET_KEY não encontrada. "
-        "Configure essa variável no arquivo .env."
+        f"Configure essa variável no arquivo {ARQUIVO_ENV}."
     )
 
-# Importa a aplicação Flask
 from app import app
-
-# Importa o servidor Waitress
 from waitress import serve
 
 
-if __name__ == "__main__":
+def obter_porta(valor):
+    try:
+        porta = int(valor)
+    except (TypeError, ValueError) as erro:
+        raise ValueError("PALCO_PORT precisa ser um número entre 1 e 65535.") from erro
+
+    if not 1 <= porta <= 65535:
+        raise ValueError("PALCO_PORT precisa ser um número entre 1 e 65535.")
+
+    return porta
+
+
+def main():
+    if len(sys.argv) > 1:
+        app.cli.main(args=sys.argv[1:], prog_name=Path(sys.argv[0]).name)
+        return
+
     host = os.environ.get("PALCO_HOST", "0.0.0.0")
-    port = int(os.environ.get("PALCO_PORT", "5000"))
+    if not host.strip():
+        raise ValueError("PALCO_HOST não pode estar vazio.")
+
+    port = obter_porta(os.environ.get("PALCO_PORT", "5000"))
 
     print("=" * 45)
     print("       SERVIDOR PALCO EM CENA")
     print("=" * 45)
-    print(f"Servidor iniciado na porta {port}")
+    print(f"Servidor iniciando em {host}:{port}", flush=True)
     print("Para encerrar, pressione CTRL + C")
     print("=" * 45)
 
-    serve(
-        app,
-        host=host,
-        port=port,
-        threads=8
-    )
+    try:
+        serve(app, host=host, port=port, threads=8)
+    except OSError as erro:
+        raise SystemExit(
+            f"Não foi possível iniciar o servidor em {host}:{port}: {erro}"
+        ) from erro
+
+
+if __name__ == "__main__":
+    main()
