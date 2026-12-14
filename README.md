@@ -220,18 +220,19 @@ Inicie o servidor executando `PalcoEmCenaServer.exe`; o terminal permanece abert
 
 ## 📦 Releases e downloads
 
-Os executáveis de teste ficam na [página Releases do GitHub](https://github.com/Patricker487/palco-em-cena/releases). A pré-release `v1.0.0-beta.1` disponibiliza:
+Os executáveis de teste ficam na [página Releases do GitHub](https://github.com/Patricker487/palco-em-cena/releases). A pré-release `v1.0.0-beta.2` disponibiliza:
 
 - **Android:** APK de depuração para instalação e testes em aparelhos Android 8.0 ou superior.
-- **Cliente Windows:** ZIP com `PalcoEmCenaWindows.exe` e todos os arquivos da pasta `_internal`. Extraia o ZIP completo; não execute o EXE separado dos arquivos de suporte. O servidor da aplicação precisa estar iniciado e acessível ao cliente.
 - **Servidor Windows:** ZIP com `PalcoEmCenaServer.exe`, dependências e `.env.example`. Antes de iniciar, configure a `SECRET_KEY` no arquivo `.env` e inicialize o banco conforme as instruções acima. O pacote não contém uma chave secreta.
-- **SHA256SUMS.txt:** hashes SHA-256 dos três pacotes para conferir os downloads.
+- **SHA256SUMS.txt:** hashes SHA-256 dos pacotes Android e servidor para conferir os downloads.
+
+O cliente Windows não mudou nesta versão e continua disponível nos ativos da [v1.0.0-beta.1](https://github.com/Patricker487/palco-em-cena/releases/tag/v1.0.0-beta.1). Extraia o ZIP completo; não execute o EXE separado dos arquivos de suporte. O servidor da aplicação precisa estar iniciado e acessível ao cliente.
 
 ### Instalar o APK para testes
 
 Baixe o APK Android na página Releases e abra-o no celular. Se solicitado, autorize temporariamente a instalação de aplicativos da origem usada para abrir o arquivo. O servidor precisa estar em execução; o app procura automaticamente o servidor Palco em Cena na rede local, sem pedir endereço IP. O celular e o computador servidor devem estar na mesma rede Wi-Fi. Se o Windows solicitar, permita o acesso do servidor à rede privada. Roteadores com isolamento de clientes, redes de convidados ou bloqueio de multicast podem impedir a descoberta.
 
-**Aviso:** o APK da release `v1.0.0-beta.1` ainda é a compilação anterior e solicita o endereço manualmente. A descoberta automática e a interface compartilhada estão nesta atualização do projeto e serão incluídas na próxima release. O APK beta é assinado com a chave de depuração e serve para testes; não é uma versão final para distribuição pública ou publicação na Play Store. O cliente Android não inicia o servidor.
+**Aviso:** o APK da release `v1.0.0-beta.1` é a compilação anterior e solicita o endereço manualmente. A `v1.0.0-beta.2` inclui descoberta automática do servidor e a interface compartilhada com o cliente Windows. O APK beta é assinado com a chave de depuração e serve para testes; não é uma versão final para distribuição pública ou publicação na Play Store. O cliente Android não inicia o servidor.
 
 ## 🔌 API REST
 
