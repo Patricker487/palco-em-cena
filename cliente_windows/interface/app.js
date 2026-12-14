@@ -9,6 +9,7 @@ const acoesCabecalho = document.getElementById("acoes-cabecalho");
 const navegacao = document.getElementById("navegacao-principal");
 
 let modoAtual = null;
+let sincronizacaoDisponivel = false;
 let usuarioAtual = null;
 let dadosAtual = { turmas: [], apresentacoes: [], avaliacoes: [], usuarios: [] };
 let viewAtual = "inicio";
@@ -101,8 +102,9 @@ function focarLista(listaId) {
     }
 }
 
-function atualizarEstadoConexao(modo) {
+function atualizarEstadoConexao(modo, podeSincronizar = modo === "online") {
     modoAtual = modo;
+    sincronizacaoDisponivel = Boolean(podeSincronizar);
     const indicador = document.getElementById("indicador-conexao");
     const texto = document.getElementById("texto-conexao");
     indicador.classList.remove("online", "offline", "erro");
@@ -118,7 +120,7 @@ function atualizarEstadoConexao(modo) {
         texto.textContent = "Sem conexão";
     }
 
-    botaoSincronizar.disabled = modo !== "online";
+    botaoSincronizar.disabled = !sincronizacaoDisponivel;
 }
 
 function atualizarContadores(dados) {
@@ -164,7 +166,8 @@ function navegarPara(view, fecharDetalhe = true) {
         document.getElementById("lista-avaliacoes").hidden = view === "avaliacoes" ? false : true;
     }
 
-    const viewElement = document.getElementByById(`view-${view}`);
+    renderizarDadosDaView(view);
+    const viewElement = document.getElementById(`view-${view}`);
     viewElement.setAttribute("aria-label", itemLabel(view));
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -864,6 +867,20 @@ function mostrarDataSincronizacao(data) {
         : "Ainda não existe uma sincronização registrada.";
 }
 
+function renderizarDadosDaView(view) {
+    if (view === "usuarios") {
+        mostrarUsuarios(dadosAtual.usuarios || []);
+        preencherTurmasUsuario(dadosAtual.turmas || []);
+    } else if (view === "turmas") {
+        mostrarTurmas(dadosAtual.turmas || []);
+    } else if (view === "apresentacoes") {
+        mostrarApresentacoes(dadosAtual.apresentacoes || []);
+        preencherParticipantes(dadosAtual.turmas || []);
+    } else if (view === "avaliacoes") {
+        mostrarAvaliacoes(dadosAtual.avaliacoes || []);
+    }
+}
+
 function mostrarSincronizacao(resultado) {
     const aviso = document.getElementById("mensagem-conexao");
     aviso.className = "cliente-mensagem-conexao";
@@ -873,22 +890,18 @@ function mostrarSincronizacao(resultado) {
         aviso.textContent = "Não foi possível carregar os dados.";
         aviso.classList.add("erro");
         atualizarContadores({});
-        mostrarTurmas([]);
-        mostrarApresentacoes([]);
-        mostrarAvaliacoes([]);
-        mostrarUsuarios([]);
+        dadosAtual = { turmas: [], apresentacoes: [], avaliacoes: [], usuarios: [] };
+        renderizarDadosDaView(viewAtual);
         return;
     }
 
     if (!resultado.sucesso) {
-        atualizarEstadoConexao("erro");
+        atualizarEstadoConexao("erro", resultado.pode_sincronizar);
         aviso.textContent = resultado.erro || "Não foi possível carregar os dados.";
         aviso.classList.add("erro");
         atualizarContadores({});
-        mostrarTurmas([]);
-        mostrarApresentacoes([]);
-        mostrarAvaliacoes([]);
-        mostrarUsuarios([]);
+        dadosAtual = { turmas: [], apresentacoes: [], avaliacoes: [], usuarios: [] };
+        renderizarDadosDaView(viewAtual);
         mostrarDataSincronizacao(null);
         return;
     }
@@ -899,14 +912,14 @@ function mostrarSincronizacao(resultado) {
         avaliacoes: [],
         usuarios: []
     };
-    atualizarEstadoConexao(resultado.modo);
+    atualizarEstadoConexao(
+        resultado.modo,
+        resultado.pode_sincronizar === undefined
+            ? resultado.modo === "online"
+            : resultado.pode_sincronizar
+    );
     atualizarContadores(dadosAtual);
-    mostrarTurmas(dadosAtual.turmas || []);
-    mostrarApresentacoes(dadosAtual.apresentacoes || []);
-    mostrarAvaliacoes(dadosAtual.avaliacoes || []);
-    mostrarUsuarios(dadosAtual.usuarios || []);
-    preencherTurmasUsuario(dadosAtual.turmas || []);
-    preencherParticipantes(dadosAtual.turmas || []);
+    renderizarDadosDaView(viewAtual);
     if (resultado.modo === "offline") {
         aviso.textContent =
             resultado.aviso || "Você está utilizando os dados da última sincronização.";
@@ -1139,7 +1152,7 @@ document.getElementById("form-apresentacao").addEventListener("submit", async (e
 });
 
 botaoSincronizar.addEventListener("click", async () => {
-    if (modoAtual !== "online") return;
+    if (!sincronizacaoDisponivel) return;
     botaoSincronizar.disabled = true;
     botaoSincronizar.setAttribute("aria-busy", "true");
     botaoSincronizar.textContent = "Sincronizando...";
@@ -1153,15 +1166,21 @@ botaoSincronizar.addEventListener("click", async () => {
     } finally {
         botaoSincronizar.textContent = "↻ Sincronizar";
         botaoSincronizar.setAttribute("aria-busy", "false");
-        botaoSincronizar.disabled = modoAtual !== "online";
+        botaoSincronizar.disabled = !sincronizacaoDisponivel;
     }
 });
 
 botaoSair.addEventListener("click", async () => {
     try {
-        await window.pywebview.api.logout();
+        const resultado = await window.pywebview.api.logout();
+        if (!resultado.sucesso) {
+            anunciar(resultado.erro || "Não foi possível encerrar a sessão.");
+            return;
+        }
     } catch (erro) {
         console.error("Erro ao sair:", erro);
+        anunciar(erro.message || "Não foi possível encerrar a sessão.");
+        return;
     }
 
     usuarioAtual = null;
@@ -1178,3 +1197,48 @@ botaoSair.addEventListener("click", async () => {
     document.getElementById("mensagem-conexao").textContent = "";
     window.scrollTo({ top: 0, behavior: "smooth" });
 });
+
+let restauracaoIniciada = false;
+
+async function restaurarSessaoSalva() {
+    if (restauracaoIniciada || !window.pywebview?.api?.restaurar_sessao) return;
+    restauracaoIniciada = true;
+
+    try {
+        const resultado = await window.pywebview.api.restaurar_sessao();
+        if (resultado.autenticado) {
+            abrirPainel(resultado);
+            if (resultado.sincronizacao?.pode_sincronizar) {
+                void sincronizarAposRestaurarPainel();
+            }
+        } else if (resultado.erro) {
+            mostrarMensagemLogin(resultado.erro);
+        }
+    } catch (erro) {
+        mostrarMensagemLogin(erro.message || "Não foi possível restaurar a sessão.");
+    }
+}
+
+async function sincronizarAposRestaurarPainel() {
+    botaoSincronizar.disabled = true;
+    botaoSincronizar.setAttribute("aria-busy", "true");
+    botaoSincronizar.textContent = "Sincronizando...";
+    anunciar("Sessão restaurada. Atualizando os dados...");
+
+    try {
+        const resultado = await window.pywebview.api.sincronizar();
+        mostrarSincronizacao(resultado);
+    } catch (erro) {
+        anunciar(erro.message || "Não foi possível atualizar os dados.");
+    } finally {
+        botaoSincronizar.textContent = "↻ Sincronizar";
+        botaoSincronizar.setAttribute("aria-busy", "false");
+        botaoSincronizar.disabled = !sincronizacaoDisponivel;
+    }
+}
+
+if (window.pywebview?.api) {
+    void restaurarSessaoSalva();
+} else {
+    window.addEventListener("pywebviewready", restaurarSessaoSalva, { once: true });
+}

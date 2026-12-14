@@ -27,6 +27,7 @@ import javax.crypto.spec.PBEKeySpec;
 final class SecureStore {
     private static final String PREFERENCES = "palco_mobile";
     private static final String KEY_ALIAS = "palco_mobile_cache_v1";
+    private static final String SESSION_KEY = "encrypted_session";
     private static final String CACHE_KEY_PREFIX = "encrypted_cache_";
     private static final int ITERATIONS = 210000;
     private static final int SALT_BYTES = 16;
@@ -43,6 +44,47 @@ final class SecureStore {
             if (key.startsWith(CACHE_KEY_PREFIX)) return true;
         }
         return false;
+    }
+
+    void saveSession(JSONObject user, String token) throws IOException {
+        try {
+            JSONObject session = new JSONObject();
+            session.put("usuario", user);
+            session.put("token", token == null ? JSONObject.NULL : token);
+            String encrypted = encode(encrypt(
+                    session.toString().getBytes(StandardCharsets.UTF_8)
+            ));
+            if (!preferences.edit().putString(SESSION_KEY, encrypted).commit()) {
+                throw new IOException("Não foi possível salvar a sessão local.");
+            }
+        } catch (JSONException | GeneralSecurityException error) {
+            throw new IOException("Não foi possível proteger a sessão local.", error);
+        }
+    }
+
+    JSONObject loadSession() throws IOException {
+        String stored = preferences.getString(SESSION_KEY, null);
+        if (stored == null) {
+            return null;
+        }
+        try {
+            JSONObject session = new JSONObject(
+                    new String(decrypt(decode(stored)), StandardCharsets.UTF_8)
+            );
+            JSONObject user = session.optJSONObject("usuario");
+            if (user == null || user.opt("id") == null) {
+                throw new IOException("A sessão local não contém um usuário válido.");
+            }
+            return session;
+        } catch (JSONException | GeneralSecurityException | IllegalArgumentException error) {
+            throw new IOException("A sessão local não pôde ser restaurada com segurança.", error);
+        }
+    }
+
+    void clearSession() throws IOException {
+        if (!preferences.edit().remove(SESSION_KEY).commit()) {
+            throw new IOException("Não foi possível encerrar a sessão local.");
+        }
     }
 
     void saveCache(String email, String password, JSONObject user, JSONObject data, String syncedAt)

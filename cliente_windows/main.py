@@ -3,6 +3,7 @@ import os
 import json
 import sqlite3
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -13,6 +14,10 @@ from werkzeug.security import (
     generate_password_hash,
     check_password_hash
 )
+if __package__:
+    from .session_security import descriptografar_dado, proteger_dado
+else:
+    from session_security import descriptografar_dado, proteger_dado
 
 
 # ==================================================
@@ -59,10 +64,15 @@ class PalcoAPI:
     # CONEXÃO COM SQLITE
     # --------------------------------------------------
 
+    @contextmanager
     def conectar_banco(self):
         conexao = sqlite3.connect(BANCO_LOCAL)
         conexao.row_factory = sqlite3.Row
-        return conexao
+        try:
+            with conexao:
+                yield conexao
+        finally:
+            conexao.close()
 
     # --------------------------------------------------
     # CRIAR BANCO SQLITE
@@ -91,6 +101,70 @@ class PalcoAPI:
                     criado_em TEXT NOT NULL
                 )
             """)
+
+            conexao.execute("""
+                CREATE TABLE IF NOT EXISTS sessao_local (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    sessao_protegida BLOB NOT NULL
+                )
+            """)
+
+    def salvar_sessao_local(self, usuario, token, modo):
+        usuario_id = str(usuario.get("id", ""))
+        if not usuario_id:
+            raise ValueError("Usuário sem ID para salvar a sessão.")
+
+        sessao = json.dumps({
+            "usuario": usuario,
+            "token": token,
+            "modo": modo
+        }, ensure_ascii=False).encode("utf-8")
+        sessao_protegida = proteger_dado(sessao)
+        with self.conectar_banco() as conexao:
+            conexao.execute("""
+                INSERT OR REPLACE INTO sessao_local (id, sessao_protegida)
+                VALUES (1, ?)
+            """, (sessao_protegida,))
+
+    def carregar_sessao_local(self):
+        with self.conectar_banco() as conexao:
+            registro = conexao.execute("""
+                SELECT sessao_protegida
+                FROM sessao_local
+                WHERE id = 1
+            """).fetchone()
+
+        if registro is None:
+            return None
+
+        try:
+            sessao = json.loads(
+                descriptografar_dado(
+                    bytes(registro["sessao_protegida"])
+                ).decode("utf-8")
+            )
+        except (TypeError, ValueError, UnicodeDecodeError) as erro:
+            raise OSError("A sessão local salva está inválida.") from erro
+
+        if not isinstance(sessao, dict):
+            raise OSError("A sessão local salva está inválida.")
+
+        usuario = sessao.get("usuario")
+        if not isinstance(usuario, dict) or not usuario.get("id"):
+            raise OSError("A sessão local não contém um usuário válido.")
+        token = sessao.get("token")
+        if token is not None and not isinstance(token, str):
+            raise OSError("O token da sessão local está inválido.")
+
+        return {
+            "usuario": usuario,
+            "token": token,
+            "modo": sessao.get("modo")
+        }
+
+    def limpar_sessao_local(self):
+        with self.conectar_banco() as conexao:
+            conexao.execute("DELETE FROM sessao_local WHERE id = 1")
 
     # --------------------------------------------------
     # CADASTRAR AUTENTICAÇÃO OFFLINE
@@ -253,14 +327,16 @@ class PalcoAPI:
                     "modo": "offline",
                     "aviso": "Exibindo dados locais.",
                     "sincronizado_em": cache["sincronizado_em"],
-                    "dados": cache["dados"]
+                    "dados": cache["dados"],
+                    "pode_sincronizar": False
                 }
 
             return {
                 "sucesso": False,
                 "modo": "sem_cache",
                 "erro": "Não existem dados sincronizados.",
-                "dados": {}
+                "dados": {},
+                "pode_sincronizar": False
             }
 
         try:
@@ -299,12 +375,15 @@ class PalcoAPI:
                 dados,
                 sincronizado_em
             )
+            self.modo = "online"
+            self.salvar_sessao_local(self.usuario, self.token, self.modo)
 
             return {
                 "sucesso": True,
                 "modo": "online",
                 "sincronizado_em": sincronizado_em,
-                "dados": dados
+                "dados": dados,
+                "pode_sincronizar": True
             }
 
         except (
@@ -312,6 +391,15 @@ class PalcoAPI:
             ValueError
         ) as erro:
 
+            if (
+                isinstance(erro, requests.exceptions.HTTPError)
+                and erro.response is not None
+                and erro.response.status_code == 401
+            ):
+                self.token = None
+
+            self.modo = "offline"
+            self.salvar_sessao_local(self.usuario, self.token, self.modo)
             cache = self.carregar_cache(
                 self.usuario.get("id")
             )
@@ -326,13 +414,15 @@ class PalcoAPI:
                         "Exibindo a última sincronização local."
                     ),
                     "sincronizado_em": cache["sincronizado_em"],
-                    "dados": cache["dados"]
+                    "dados": cache["dados"],
+                    "pode_sincronizar": bool(self.token)
                 }
 
             return {
                 "sucesso": False,
                 "modo": "sem_cache",
                 "erro": str(erro),
+                "pode_sincronizar": bool(self.token),
                 "dados": {
                     "turmas": [],
                     "apresentacoes": [],
@@ -403,7 +493,7 @@ class PalcoAPI:
 
         return {
             "sucesso": True,
-            "modo": "online",
+            "modo": self.modo,
             "usuario": {
                 "id": usuario.get("id"),
                 "nome": usuario.get("nome", "Usuário"),
@@ -462,6 +552,17 @@ class PalcoAPI:
         self.usuario = cache["usuario"]
         self.modo = "offline"
 
+        try:
+            self.salvar_sessao_local(self.usuario, self.token, self.modo)
+        except (OSError, sqlite3.Error, ValueError) as erro:
+            self.token = None
+            self.usuario = None
+            self.modo = None
+            return {
+                "sucesso": False,
+                "erro": f"Não foi possível salvar a sessão local: {erro}"
+            }
+
         return {
             "sucesso": True,
             "modo": "offline",
@@ -478,8 +579,69 @@ class PalcoAPI:
                     "da última sincronização."
                 ),
                 "sincronizado_em": cache["sincronizado_em"],
-                "dados": cache["dados"]
+                "dados": cache["dados"],
+                "pode_sincronizar": False
             }
+        }
+
+    def restaurar_sessao(self):
+        try:
+            sessao = self.carregar_sessao_local()
+        except (OSError, sqlite3.Error) as erro:
+            return {
+                "sucesso": False,
+                "autenticado": False,
+                "erro": f"Não foi possível restaurar a sessão local: {erro}"
+            }
+
+        if sessao is None:
+            return {
+                "sucesso": True,
+                "autenticado": False
+            }
+
+        self.usuario = sessao["usuario"]
+        self.token = sessao["token"]
+        self.modo = "offline"
+        try:
+            cache = self.carregar_cache(self.usuario.get("id"))
+        except (OSError, sqlite3.Error, ValueError) as erro:
+            return {
+                "sucesso": False,
+                "autenticado": False,
+                "erro": f"Não foi possível carregar os dados locais: {erro}"
+            }
+
+        if cache is None:
+            return {
+                "sucesso": False,
+                "autenticado": False,
+                "erro": "Não existem dados locais para restaurar a sessão."
+            }
+
+        sincronizacao = {
+            "sucesso": True,
+            "modo": "offline",
+            "aviso": (
+                "Dados locais carregados. Atualizando do servidor..."
+                if self.token
+                else "Você está utilizando os dados da última sincronização."
+            ),
+            "sincronizado_em": cache["sincronizado_em"],
+            "dados": cache["dados"],
+            "pode_sincronizar": bool(self.token)
+        }
+
+        return {
+            "sucesso": True,
+            "autenticado": True,
+            "modo": self.modo,
+            "usuario": {
+                "id": self.usuario.get("id"),
+                "nome": self.usuario.get("nome", "Usuário"),
+                "perfil": self.usuario.get("perfil", "")
+            },
+            "sincronizacao": sincronizacao
         }
 
     # --------------------------------------------------
@@ -518,8 +680,7 @@ class PalcoAPI:
                 "erro": "Erro de comunicação com o servidor."
             }
 
-        except (ValueError, sqlite3.Error) as erro:
-
+        except (OSError, ValueError, sqlite3.Error) as erro:
             return {
                 "sucesso": False,
                 "erro": f"Erro ao processar o login: {erro}"
@@ -646,6 +807,14 @@ class PalcoAPI:
 
         # Não apagamos o cache nem a conta offline.
         # O usuário poderá entrar novamente sem internet.
+
+        try:
+            self.limpar_sessao_local()
+        except sqlite3.Error as erro:
+            return {
+                "sucesso": False,
+                "erro": f"Não foi possível encerrar a sessão local: {erro}"
+            }
 
         self.token = None
         self.usuario = None
