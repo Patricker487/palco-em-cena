@@ -1,12 +1,12 @@
 # 🎭 Palco em Cena
 
-**Sistema de gerenciamento de apresentações e avaliação do desenvolvimento artístico de alunos de teatro.**
+**Sistema de gerenciamento de apresentações e de avaliação do desenvolvimento artístico de estudantes de teatro.**
 
-O Palco em Cena é uma aplicação web desenvolvida para auxiliar escolas e grupos de teatro na organização de turmas, apresentações e avaliações artísticas.
+O Palco em Cena é uma aplicação web desenvolvida para ajudar escolas e grupos teatrais a organizar turmas, apresentações e avaliações artísticas.
 
-A plataforma permite que professores acompanhem a evolução dos alunos por meio de avaliações individuais e coletivas, enquanto os estudantes podem consultar seus próprios resultados e acompanhar seu desenvolvimento.
+A plataforma permite que professores acompanhem a evolução dos estudantes por meio de avaliações individuais e coletivas. Os estudantes podem consultar os próprios resultados e acompanhar seu desenvolvimento.
 
-Para instruções de uso, consulte [Como usar o Palco em Cena](#como-usar-o-palco-em-cena). Para entender a arquitetura, preparar o ambiente de desenvolvimento e trabalhar no código, consulte o [Guia do projeto](docs/GUIA_DO_PROJETO.md).
+Para saber como usar o aplicativo, consulte [Como usar o Palco em Cena](#como-usar-o-palco-em-cena). Para conhecer a arquitetura, preparar o ambiente de desenvolvimento e trabalhar no código, consulte o [Guia do projeto](docs/GUIA_DO_PROJETO.md).
 
 ---
 
@@ -18,12 +18,12 @@ Para instruções de uso, consulte [Como usar o Palco em Cena](#como-usar-o-palc
 - **Apresentações:** cadastro de apresentações, descrição, data e participantes.
 - **Avaliações individuais:** acompanhamento do desempenho de cada aluno.
 - **Avaliações coletivas:** avaliação do desempenho geral de uma apresentação.
-- **Rascunhos e publicação:** avaliações podem ser salvas como rascunho e publicadas após revisão.
+- **Rascunhos e publicação:** as avaliações podem ser salvas como rascunho e publicadas após revisão.
 - **Visualização de resultados:** consulta às avaliações conforme o perfil de acesso.
 - **Interface responsiva:** adaptação para computadores, tablets e celulares.
 - **Cliente nativo para Windows:** interface em PyWebView com navegação em telas independentes.
 - **Consulta offline:** cache local do último conjunto de dados autorizado pela API.
-- **Sessão persistente:** Windows e Android restauram a última sessão local ao abrir o aplicativo, sem solicitar a senha novamente a cada inicialização.
+- **Sessão persistente:** os clientes Windows e Android restauram a sessão local ao iniciar, sem solicitar a senha novamente a cada abertura.
 - **Escrita online:** administração de usuários, apresentações e avaliações diretamente pelo servidor.
 - **Bloqueio offline:** cadastro e alteração de dados não são enviados sem conexão com o servidor.
 - **Aplicativo Android:** cliente móvel que reutiliza a interface responsiva do cliente Windows e encontra o servidor automaticamente na rede local.
@@ -94,6 +94,13 @@ palco-em-cena/
 │       └── css/
 │           └── style.css
 │
+├── cliente_mobile/
+│   └── app/                     Aplicativo Android
+│
+├── docs/
+│   └── GUIA_DO_PROJETO.md       Arquitetura e instruções para desenvolvimento
+│
+├── tests/                       Testes automatizados
 ├── static/
 │   └── css/
 │       └── style.css
@@ -112,6 +119,7 @@ palco-em-cena/
 ├── app.py
 ├── config.py
 ├── extensions.py
+├── network_discovery.py
 ├── requirements.txt
 ├── servidor.py
 └── README.md
@@ -165,13 +173,19 @@ Crie uma cópia do arquivo de exemplo:
 Copy-Item .env.example .env
 ```
 
-Configure as variáveis necessárias no arquivo `.env`, conforme as instruções do projeto.
+Defina uma chave secreta forte em `SECRET_KEY` no arquivo `.env`.
 
 **Importante:** não compartilhe seu arquivo `.env`, pois ele pode conter informações sensíveis.
 
-### 6. Inicializar o banco de dados
+### 6. Inicializar o banco e criar o administrador
 
-Siga as instruções de inicialização do banco de dados descritas no arquivo `INSTRUCOES.txt` do projeto.
+Execute os comandos abaixo uma vez, no terminal com o ambiente virtual ativado:
+
+```powershell
+python servidor.py init-db
+python servidor.py migrar-turmas
+python servidor.py create-admin
+```
 
 ### 7. Executar a aplicação
 
@@ -180,7 +194,7 @@ Siga as instruções de inicialização do banco de dados descritas no arquivo `
 python servidor.py
 ```
 
-Acesse no navegador o endereço local indicado pelo Flask no terminal.
+Acesse `http://127.0.0.1:5000` no navegador. Para conectar de outro dispositivo na rede local, use o endereço IP do computador que executa o servidor.
 
 Para executar apenas durante o desenvolvimento, também é possível usar:
 
@@ -211,7 +225,7 @@ O servidor é um processo separado do cliente nativo. Para empacotá-lo com cons
 .\build_server_windows.bat
 ```
 
-O executável do servidor será gerado em `dist/PalcoEmCenaServer/`. Copie `.env.example` para `.env` nessa pasta e defina uma `SECRET_KEY` longa e aleatória. Na primeira execução, inicialize a base de dados e crie a conta administrativa:
+O executável do servidor será gerado em `dist/PalcoEmCenaServer/`. Copie `.env.example` para `.env` nessa pasta e defina uma chave secreta (`SECRET_KEY`) longa e aleatória. Na primeira execução, inicialize o banco de dados e crie a conta de administrador:
 
 ```powershell
 .\dist\PalcoEmCenaServer\PalcoEmCenaServer.exe init-db
@@ -221,31 +235,35 @@ O executável do servidor será gerado em `dist/PalcoEmCenaServer/`. Copie `.env
 
 Inicie o servidor executando `PalcoEmCenaServer.exe`; o terminal permanece aberto para mostrar mensagens e permitir encerrar com `Ctrl+C`. Por padrão, ele escuta em `0.0.0.0:5000` e anuncia o serviço Palco em Cena por mDNS para permitir que celulares na mesma rede o encontrem automaticamente. O banco fica em `%LOCALAPPDATA%\PalcoEmCena\instance\palco.db`.
 
-## 📦 Releases e downloads
+## 📦 Versão beta.3: downloads
 
-Os executáveis publicados ficam na [página Releases do GitHub](https://github.com/Patricker487/palco-em-cena/releases). Os ativos e instruções podem variar por versão; confira as notas da release antes de instalar. Os APKs beta são builds de depuração para testes, não versões de produção. O código Android deste repositório está na versão `1.0.0-beta.3` (`versionCode` 3); isso não significa que um APK dessa versão já esteja publicado na página de releases.
+Os pacotes de teste da versão `v1.0.0-beta.3` estão na [página Releases do GitHub](https://github.com/Patricker487/palco-em-cena/releases/tag/v1.0.0-beta.3):
 
-Esta versão do código melhora a abertura do painel Windows com a sessão salva, deixando a montagem das listas para quando cada seção é aberta. A sincronização continua em segundo plano; não há alteração no servidor.
+- **Cliente Windows:** baixe e extraia o ZIP completo. Execute `PalcoEmCenaWindows.exe` dentro da pasta extraída; não mova o executável para fora dela.
+- **Android:** baixe o APK de depuração e instale-o em um dispositivo Android 8.0 ou posterior.
+- **SHA256SUMS.txt:** contém os hashes SHA-256 do ZIP Windows e do APK para conferir os downloads.
+
+Esta versão corrige a abertura do cliente Windows com uma sessão salva: o painel aparece antes da montagem das listas, que são carregadas ao abrir cada seção. A sincronização continua em segundo plano. O servidor não mudou nesta versão; o pacote do servidor Windows permanece nos ativos da [v1.0.0-beta.2](https://github.com/Patricker487/palco-em-cena/releases/tag/v1.0.0-beta.2).
 
 ### Instalar o APK para testes
 
-Baixe o APK Android na página Releases e abra-o no celular. Se solicitado, autorize temporariamente a instalação de aplicativos da origem usada para abrir o arquivo. O servidor precisa estar em execução; o app procura automaticamente o servidor Palco em Cena na rede local, sem pedir endereço IP. O celular e o computador servidor devem estar na mesma rede Wi-Fi. Se o Windows solicitar, permita o acesso do servidor à rede privada. Roteadores com isolamento de clientes, redes de convidados ou bloqueio de multicast podem impedir a descoberta.
+Baixe o APK Android na página Releases e abra-o no celular. Se solicitado, autorize a instalação de aplicativos da fonte usada para abrir o arquivo. O servidor precisa estar em execução. O aplicativo localiza automaticamente o servidor Palco em Cena na rede local, sem pedir o endereço IP. O celular e o computador que hospeda o servidor devem estar na mesma rede Wi-Fi. Se o Windows solicitar, permita o acesso do servidor à rede privada. O isolamento entre dispositivos, redes de convidados ou o bloqueio de tráfego multicast pelo roteador podem impedir a descoberta.
 
-**Aviso:** o APK beta é assinado com a chave de depuração e serve para testes; não é uma versão final para distribuição pública ou publicação na Play Store. O cliente Android não inicia o servidor.
+**Aviso:** o APK beta é assinado com uma chave de depuração e serve apenas para testes. Não é uma versão final para distribuição pública nem para publicação na Google Play. O aplicativo Android não inicia o servidor.
 
 ## Como usar o Palco em Cena
 
-1. **Inicie o servidor** no computador que hospeda o banco de dados. O servidor precisa continuar aberto enquanto os clientes estiverem em uso.
+1. **Inicie o servidor** no computador que hospeda o banco de dados. Ele precisa permanecer em execução enquanto os clientes estiverem em uso.
 2. **Abra o cliente**:
    - No Windows, extraia o pacote completo do cliente e execute `PalcoEmCenaWindows.exe`.
    - No Android, instale o APK. O celular e o computador servidor precisam estar na mesma rede local para a descoberta automática.
-   - Também é possível usar a aplicação web pelo endereço do servidor.
-3. **Entre com sua conta.** No primeiro acesso, o servidor deve estar disponível para validar o e-mail e a senha. A criação de contas é feita pelo administrador.
+   - Também é possível acessar a aplicação web pelo endereço do servidor, por exemplo, `http://192.168.1.10:5000`.
+3. **Entre com sua conta.** No primeiro acesso, o servidor precisa estar disponível para validar o e-mail e a senha. O administrador é responsável por criar as contas.
 4. **Use as opções liberadas para seu perfil.** Administradores gerenciam contas, professores trabalham com turmas, apresentações e avaliações, e alunos consultam seus resultados.
-5. **Nas próximas aberturas**, Windows e Android restauram a sessão e mostram os dados locais antes de tentar sincronizar em segundo plano. Sem conexão, os dados sincronizados anteriormente ficam disponíveis para consulta; alterações exigem conexão.
+5. **Nas próximas aberturas**, os clientes Windows e Android restauram a sessão e mostram os dados locais antes de iniciar a sincronização em segundo plano. Sem conexão, os dados da última sincronização continuam disponíveis para consulta; para fazer alterações, é necessário conectar-se ao servidor.
 6. **Em dispositivos compartilhados, selecione Sair.** Isso desativa a restauração automática da sessão. O cache local permanece disponível para um próximo login no mesmo dispositivo.
 
-No computador, o servidor é iniciado separadamente do cliente Windows. Para testar na mesma máquina, inicie o servidor e depois abra o cliente; para acessar pela rede local, permita o servidor na rede privada do Firewall do Windows. Não exponha o servidor diretamente à internet sem configurar HTTPS e controles de segurança apropriados.
+O servidor é iniciado separadamente do cliente Windows. Para testar no mesmo computador, inicie o servidor e, em seguida, abra o cliente. Para acessar pela rede local, permita o servidor na rede privada do Firewall do Windows. Não exponha o servidor diretamente à internet sem configurar HTTPS e as medidas de segurança necessárias.
 
 ## 🔌 API REST
 
@@ -273,7 +291,7 @@ As autorizações são validadas no servidor. Os filtros por perfil também são
 
 ## 🖥️ Cliente Windows
 
-O cliente fica em `cliente_windows/` e utiliza PyWebView com HTML, CSS e JavaScript.
+O cliente está em `cliente_windows/` e usa PyWebView com HTML, CSS e JavaScript.
 
 Instale suas dependências em um ambiente separado:
 
@@ -296,7 +314,7 @@ O cliente possui telas independentes para Início, Usuários, Turmas, Apresenta�
 ### Modo offline
 
 - O cliente autentica contas previamente utilizadas com hash local.
-- Os dados da última sincronização ficam em `%LOCALAPPDATA%\PalcoEmCena\ClienteWindows\dados_locais.db` no executável empacotado; ao executar o código-fonte, ficam em `cliente_windows/dados_locais.db`.
+- No executável empacotado, os dados da última sincronização ficam em `%LOCALAPPDATA%\PalcoEmCena\ClienteWindows\dados_locais.db`. Ao executar o código-fonte, ficam em `cliente_windows/dados_locais.db`.
 - A sessão permanece salva entre inicializações; o token é protegido pelo Windows DPAPI e a senha não é armazenada.
 - Na reabertura, o painel carrega primeiro o cache local e tenta sincronizar em segundo plano.
 - Turmas, apresentações e avaliações são exibidas somente para leitura.
@@ -312,24 +330,24 @@ O Palco em Cena foi desenvolvido com uma interface adaptável a diferentes taman
 
 ## 🤖 Aplicativo Android
 
-O projeto Android fica isolado em `cliente_mobile/` e consome a API existente; ele não inicia nem incorpora o servidor. O app reutiliza `cliente_windows/interface/`, a mesma interface responsiva do cliente Windows, dentro de um WebView nativo. O servidor anuncia `_palcoemcena._tcp.local.` por mDNS; o app procura esse serviço na rede local, valida `/api/v1/status` e usa `/api/v1/auth/login` e `/api/v1/sync`. Não é necessário configurar o IP no celular. O aplicativo requer Android 8.0 ou superior.
+O projeto Android fica em `cliente_mobile/` e consome a API existente; ele não inicia nem incorpora o servidor. O aplicativo reutiliza `cliente_windows/interface/`, a mesma interface responsiva do cliente Windows, em um WebView nativo. O servidor anuncia `_palcoemcena._tcp.local.` por mDNS. O aplicativo procura esse serviço na rede local, verifica `/api/v1/status` e usa `/api/v1/auth/login` e `/api/v1/sync`. Não é necessário configurar o endereço IP no celular. O aplicativo requer Android 8.0 ou posterior.
 
-Abra `cliente_mobile/` no Android Studio, instale o Android SDK 35 e use **Build > Build Bundle(s) / APK(s) > Build APK(s)**. O APK de depuração será gerado em `cliente_mobile/app/build/outputs/apk/debug/app-debug.apk`. Para compilar pela linha de comando, com JDK 17+ configurado:
+Abra `cliente_mobile/` no Android Studio, instale o Android SDK 35 e selecione **Build > Build Bundle(s) / APK(s) > Build APK(s)**. O APK de depuração será gerado em `cliente_mobile/app/build/outputs/apk/debug/app-debug.apk`. Para compilar pela linha de comando, configure o JDK 17 ou posterior:
 
 ```powershell
 cd cliente_mobile
 .\gradlew.bat assembleDebug
 ```
 
-O aplicativo oferece as telas e operações do cliente Windows, conforme o perfil autorizado pela API. A sessão é restaurada automaticamente entre inicializações e o painel abre primeiro com os dados locais; a sincronização com o servidor ocorre em segundo plano. O token e o cache local são protegidos com AES-GCM usando uma chave do Android Keystore, e a senha não é armazenada para esse fim. O cache mais recente permanece disponível somente para leitura quando offline. O botão **Sair** desativa a restauração automática sem apagar os dados offline. Os tokens expiram após sete dias; se expirarem sem conexão, o app permanece no modo offline até um novo login. Como a sessão é retomada sem pedir senha, proteja o dispositivo e use **Sair** em aparelhos compartilhados. O APK gerado é de depuração para testes, não uma compilação de lançamento. A descoberta automática requer que o celular e o servidor estejam na mesma rede local com multicast mDNS permitido.
+O aplicativo oferece as mesmas telas e operações do cliente Windows, respeitando o perfil autorizado pela API. A sessão é restaurada automaticamente ao abrir o app; o painel exibe primeiro os dados locais, e a sincronização com o servidor ocorre em segundo plano. O token e o cache local são protegidos por AES-GCM com uma chave do Android Keystore. A senha não é armazenada. O cache mais recente fica disponível somente para consulta quando não há conexão. O botão **Sair** desativa a restauração automática sem apagar os dados locais. Os tokens expiram após sete dias; se isso acontecer sem conexão, o app permanece no modo offline até que o usuário faça login novamente. Como a sessão é retomada sem solicitar a senha, proteja o dispositivo e use **Sair** em aparelhos compartilhados. O APK é uma versão de depuração para testes, não uma versão de lançamento. A descoberta automática exige que o celular e o servidor estejam na mesma rede local e que o tráfego multicast do mDNS seja permitido.
 
 O app aceita endereços HTTP para servidores locais, mas o tráfego HTTP não é criptografado. Use HTTPS fora de uma rede local confiável.
 
 ## 🎯 Objetivo do projeto
 
-Este projeto foi desenvolvido como uma aplicação prática para organização de atividades teatrais, buscando aplicar conhecimentos de desenvolvimento web, banco de dados, autenticação, controle de acesso e construção de interfaces responsivas.
+Este projeto foi desenvolvido como uma aplicação prática para organizar atividades teatrais e aplicar conhecimentos de desenvolvimento web, bancos de dados, autenticação, controle de acesso e criação de interfaces responsivas.
 
-Também representa uma oportunidade de aprofundar conhecimentos em desenvolvimento de software e construir um projeto funcional para portfólio.
+Também é uma oportunidade de aprofundar conhecimentos em desenvolvimento de software e criar um projeto funcional para portfólio.
 
 ## 👨‍💻 Desenvolvedor
 
