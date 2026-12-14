@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
+from zeroconf import Error as ZeroconfError
 
 if getattr(sys, "frozen", False):
     BASE_DIR = Path(sys.executable).resolve().parent
@@ -20,6 +21,7 @@ if not os.environ.get("SECRET_KEY"):
     )
 
 from app import app
+from network_discovery import anunciar_servidor
 from waitress import serve
 
 
@@ -45,11 +47,26 @@ def main():
         raise ValueError("PALCO_HOST não pode estar vazio.")
 
     port = obter_porta(os.environ.get("PALCO_PORT", "5000"))
+    anuncio = None
+
+    try:
+        anuncio = anunciar_servidor(port)
+    except (OSError, ZeroconfError) as erro:
+        print(
+            "Aviso: não foi possível anunciar o servidor para descoberta "
+            f"automática no celular: {erro}",
+            flush=True
+        )
 
     print("=" * 45)
     print("       SERVIDOR PALCO EM CENA")
     print("=" * 45)
     print(f"Servidor iniciando em {host}:{port}", flush=True)
+    if anuncio:
+        print(
+            "Descoberta automática ativa para celulares na mesma rede Wi-Fi.",
+            flush=True
+        )
     print("Para encerrar, pressione CTRL + C")
     print("=" * 45)
 
@@ -59,6 +76,9 @@ def main():
         raise SystemExit(
             f"Não foi possível iniciar o servidor em {host}:{port}: {erro}"
         ) from erro
+    finally:
+        if anuncio:
+            anuncio.fechar()
 
 
 if __name__ == "__main__":

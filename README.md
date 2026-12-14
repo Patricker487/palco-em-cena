@@ -23,7 +23,7 @@ A plataforma permite que professores acompanhem a evolução dos alunos por meio
 - **Consulta offline:** cache local do último conjunto de dados autorizado pela API.
 - **Escrita online:** administração de usuários, apresentações e avaliações diretamente pelo servidor.
 - **Bloqueio offline:** cadastro e alteração de dados não são enviados sem conexão com o servidor.
-- **Aplicativo Android:** cliente nativo em versão beta para testes, conectado à mesma API.
+- **Aplicativo Android:** cliente móvel que reutiliza a interface responsiva do cliente Windows e encontra o servidor automaticamente na rede local.
 
 ## 👥 Perfis de acesso
 
@@ -216,7 +216,7 @@ O executável do servidor será gerado em `dist/PalcoEmCenaServer/`. Copie `.env
 .\dist\PalcoEmCenaServer\PalcoEmCenaServer.exe create-admin
 ```
 
-Inicie o servidor executando `PalcoEmCenaServer.exe`; o terminal permanece aberto para mostrar mensagens e permitir encerrar com `Ctrl+C`. O banco fica em `%LOCALAPPDATA%\PalcoEmCena\instance\palco.db`.
+Inicie o servidor executando `PalcoEmCenaServer.exe`; o terminal permanece aberto para mostrar mensagens e permitir encerrar com `Ctrl+C`. Por padrão, ele escuta em `0.0.0.0:5000` e anuncia o serviço Palco em Cena por mDNS para permitir que celulares na mesma rede o encontrem automaticamente. O banco fica em `%LOCALAPPDATA%\PalcoEmCena\instance\palco.db`.
 
 ## 📦 Releases e downloads
 
@@ -229,9 +229,9 @@ Os executáveis de teste ficam na [página Releases do GitHub](https://github.co
 
 ### Instalar o APK para testes
 
-Baixe o APK Android na página Releases e abra-o no celular. Se solicitado, autorize temporariamente a instalação de aplicativos da origem usada para abrir o arquivo. O servidor precisa estar em execução e acessível pela rede; configure no app o endereço-base do servidor, por exemplo `http://192.168.1.10:5000`. O celular e o servidor devem estar na mesma rede local quando não houver um servidor publicado. `127.0.0.1` no celular aponta para o próprio aparelho.
+Baixe o APK Android na página Releases e abra-o no celular. Se solicitado, autorize temporariamente a instalação de aplicativos da origem usada para abrir o arquivo. O servidor precisa estar em execução; o app procura automaticamente o servidor Palco em Cena na rede local, sem pedir endereço IP. O celular e o computador servidor devem estar na mesma rede Wi-Fi. Se o Windows solicitar, permita o acesso do servidor à rede privada. Roteadores com isolamento de clientes, redes de convidados ou bloqueio de multicast podem impedir a descoberta.
 
-**Aviso:** este APK é assinado com a chave de depuração do Android e serve para testes; não é uma versão final assinada para distribuição pública ou publicação na Play Store. O cliente Android também não inicia o servidor.
+**Aviso:** o APK da release `v1.0.0-beta.1` ainda é a compilação anterior e solicita o endereço manualmente. A descoberta automática e a interface compartilhada estão nesta atualização do projeto e serão incluídas na próxima release. O APK beta é assinado com a chave de depuração e serve para testes; não é uma versão final para distribuição pública ou publicação na Play Store. O cliente Android não inicia o servidor.
 
 ## 🔌 API REST
 
@@ -295,7 +295,7 @@ O Palco em Cena foi desenvolvido com uma interface adaptável a diferentes taman
 
 ## 🤖 Aplicativo Android
 
-O projeto Android fica isolado em `cliente_mobile/` e consome a API existente; ele não inicia nem incorpora o servidor. O app permite configurar o endereço-base da API na tela de login (por exemplo, `http://192.168.1.10:5000`) e consulta `/api/v1/auth/login` e `/api/v1/sync`. No celular, `127.0.0.1` aponta para o próprio aparelho, não para o computador que hospeda o servidor. O aplicativo requer Android 8.0 ou superior.
+O projeto Android fica isolado em `cliente_mobile/` e consome a API existente; ele não inicia nem incorpora o servidor. O app reutiliza `cliente_windows/interface/`, a mesma interface responsiva do cliente Windows, dentro de um WebView nativo. O servidor anuncia `_palcoemcena._tcp.local.` por mDNS; o app procura esse serviço na rede local, valida `/api/v1/status` e usa `/api/v1/auth/login` e `/api/v1/sync`. Não é necessário configurar o IP no celular. O aplicativo requer Android 8.0 ou superior.
 
 Abra `cliente_mobile/` no Android Studio, instale o Android SDK 35 e use **Build > Build Bundle(s) / APK(s) > Build APK(s)**. O APK de depuração será gerado em `cliente_mobile/app/build/outputs/apk/debug/app-debug.apk`. Para compilar pela linha de comando, com JDK 17+ configurado:
 
@@ -304,7 +304,7 @@ cd cliente_mobile
 .\gradlew.bat assembleDebug
 ```
 
-O aplicativo oferece consulta de turmas, apresentações e avaliações conforme o perfil autorizado pela API. Cada conta mantém seu cache mais recente, somente para leitura, criptografado com AES-GCM usando uma chave do Android Keystore; ele só pode ser aberto offline com a conta e a senha previamente usadas no aparelho. O token da API fica apenas em memória durante a sessão. O app não oferece operações de escrita. O APK gerado é de depuração para testes, não uma compilação de lançamento.
+O aplicativo oferece as telas e operações do cliente Windows, conforme o perfil autorizado pela API. Cada conta mantém seu cache mais recente, somente para leitura quando offline, criptografado com AES-GCM usando uma chave do Android Keystore; ele só pode ser aberto offline com a conta e a senha previamente usadas no aparelho. O token da API fica apenas em memória durante a sessão. O APK gerado é de depuração para testes, não uma compilação de lançamento. A descoberta automática requer que o celular e o servidor estejam na mesma rede local com multicast mDNS permitido.
 
 O app aceita endereços HTTP para servidores locais, mas o tráfego HTTP não é criptografado. Use HTTPS fora de uma rede local confiável.
 

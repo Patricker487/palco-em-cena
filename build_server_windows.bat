@@ -28,6 +28,7 @@ if errorlevel 1 (
     --add-data "static;static" ^
     --collect-submodules routes ^
     --collect-submodules models ^
+    --collect-submodules zeroconf ^
     servidor.py
 
 if errorlevel 1 (

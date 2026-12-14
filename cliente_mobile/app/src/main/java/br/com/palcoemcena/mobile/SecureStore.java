@@ -27,7 +27,6 @@ import javax.crypto.spec.PBEKeySpec;
 final class SecureStore {
     private static final String PREFERENCES = "palco_mobile";
     private static final String KEY_ALIAS = "palco_mobile_cache_v1";
-    private static final String API_URL_KEY = "api_url";
     private static final String CACHE_KEY_PREFIX = "encrypted_cache_";
     private static final int ITERATIONS = 210000;
     private static final int SALT_BYTES = 16;
@@ -37,16 +36,6 @@ final class SecureStore {
 
     SecureStore(Context context) {
         preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
-    }
-
-    String getApiUrl() {
-        return preferences.getString(API_URL_KEY, "");
-    }
-
-    void setApiUrl(String value) throws IOException {
-        if (!preferences.edit().putString(API_URL_KEY, value).commit()) {
-            throw new IOException("Não foi possível salvar o endereço da API.");
-        }
     }
 
     boolean hasCache() {

@@ -15,6 +15,19 @@ import java.nio.charset.StandardCharsets;
 final class ApiClient {
     private static final int TIMEOUT_MILLIS = 15000;
 
+    static final class ApiException extends IOException {
+        private final int statusCode;
+
+        ApiException(String message, int statusCode) {
+            super(message);
+            this.statusCode = statusCode;
+        }
+
+        int getStatusCode() {
+            return statusCode;
+        }
+    }
+
     static String normalizeBaseUrl(String value) {
         String input = value == null ? "" : value.trim();
         final URI uri;
@@ -77,6 +90,29 @@ final class ApiClient {
         return response;
     }
 
+    JSONObject checkStatus(String baseUrl) throws IOException, JSONException {
+        JSONObject response = request(
+                baseUrl + "/api/v1/status",
+                "GET",
+                null,
+                null
+        );
+        if (!"online".equals(response.optString("status"))) {
+            throw new IOException("O endereço encontrado não corresponde ao servidor Palco em Cena.");
+        }
+        return response;
+    }
+
+    JSONObject requestApi(
+            String baseUrl,
+            String path,
+            String method,
+            JSONObject body,
+            String token
+    ) throws IOException, JSONException {
+        return request(baseUrl + path, method, body, token);
+    }
+
     private JSONObject request(String address, String method, JSONObject body, String token)
             throws IOException, JSONException {
         HttpURLConnection connection = null;
@@ -117,7 +153,7 @@ final class ApiClient {
                 if (message.isEmpty()) {
                     message = "A API respondeu com o status " + status + ".";
                 }
-                throw new IOException(message);
+                throw new ApiException(message, status);
             }
             return response;
         } finally {
