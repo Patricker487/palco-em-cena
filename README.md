@@ -236,15 +236,15 @@ O executável do servidor será gerado em `dist/PalcoEmCenaServer/`. Copie `.env
 
 Inicie o servidor executando `PalcoEmCenaServer.exe`; o terminal permanece aberto para mostrar mensagens e permitir encerrar com `Ctrl+C`. Por padrão, ele escuta em `0.0.0.0:5000` e anuncia o serviço Palco em Cena por mDNS para permitir que celulares na mesma rede o encontrem automaticamente. O banco fica em `%LOCALAPPDATA%\PalcoEmCena\instance\palco.db`.
 
-## 📦 Versão beta.3: downloads
+## 📦 Versão beta.4: downloads
 
-Os pacotes de teste da versão `v1.0.0-beta.3` estão na [página Releases do GitHub](https://github.com/Patricker487/palco-em-cena/releases/tag/v1.0.0-beta.3):
+Os pacotes de teste da versão `v1.0.0-beta.4` estão na [página Releases do GitHub](https://github.com/Patricker487/palco-em-cena/releases/tag/v1.0.0-beta.4):
 
 - **Cliente Windows:** baixe e extraia o ZIP completo. Execute `PalcoEmCenaWindows.exe` dentro da pasta extraída; não mova o executável para fora dela.
 - **Android:** baixe o APK de depuração e instale-o em um dispositivo Android 8.0 ou posterior.
 - **SHA256SUMS.txt:** contém os hashes SHA-256 do ZIP Windows e do APK para conferir os downloads.
 
-Esta versão corrige a abertura do cliente Windows com uma sessão salva: o painel aparece antes da montagem das listas, que são carregadas ao abrir cada seção. A sincronização continua em segundo plano. O servidor não mudou nesta versão; o pacote do servidor Windows permanece nos ativos da [v1.0.0-beta.2](https://github.com/Patricker487/palco-em-cena/releases/tag/v1.0.0-beta.2).
+Esta versão usa a logo do projeto como ícone do executável Windows e do launcher Android. A tela de boas-vindas mantém o login sob demanda; as sessões salvas são restauradas com os dados locais antes da sincronização em segundo plano. O primeiro login online não exige cache anterior. O servidor não mudou nesta versão; o pacote do servidor Windows permanece nos ativos da [v1.0.0-beta.2](https://github.com/Patricker487/palco-em-cena/releases/tag/v1.0.0-beta.2).
 
 ### Instalar o APK para testes
 
