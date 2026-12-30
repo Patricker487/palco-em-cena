@@ -1,6 +1,7 @@
 const formulario = document.getElementById("form-login");
 const botaoEntrar = document.getElementById("botao-entrar");
 const mensagem = document.getElementById("mensagem-login");
+const telaBoasVindas = document.getElementById("tela-boas-vindas");
 const telaLogin = document.getElementById("tela-login");
 const telaInicial = document.getElementById("tela-inicial");
 const botaoSair = document.getElementById("botao-sair");
@@ -955,12 +956,27 @@ function abrirPainel(resultado) {
 
     montarAtalhosPerfil(perfil);
     configurarNavegacaoPerfil(perfil);
+    telaBoasVindas.hidden = true;
     telaLogin.hidden = true;
     telaInicial.hidden = false;
     acoesCabecalho.hidden = false;
     mostrarSincronizacao(resultado.sincronizacao);
     navegarPara("inicio");
 }
+
+document.getElementById("botao-abrir-login").addEventListener("click", () => {
+    telaBoasVindas.hidden = true;
+    telaLogin.hidden = false;
+    limparMensagemLogin();
+    document.getElementById("email").focus();
+});
+
+document.getElementById("botao-voltar-inicial").addEventListener("click", () => {
+    telaLogin.hidden = true;
+    telaBoasVindas.hidden = false;
+    limparMensagemLogin();
+    document.getElementById("botao-abrir-login").focus();
+});
 
 formulario.addEventListener("submit", async (evento) => {
     evento.preventDefault();
@@ -1187,11 +1203,13 @@ botaoSair.addEventListener("click", async () => {
     modoAtual = null;
     dadosAtual = { turmas: [], apresentacoes: [], avaliacoes: [], usuarios: [] };
     telaInicial.hidden = true;
-    telaLogin.hidden = false;
+    telaLogin.hidden = true;
+    telaBoasVindas.hidden = false;
     acoesCabecalho.hidden = true;
     navegacao.hidden = true;
     formulario.reset();
     limparMensagemLogin();
+    document.getElementById("mensagem-inicial").textContent = "";
     atualizarEstadoConexao(null);
     mostrarDataSincronizacao(null);
     document.getElementById("mensagem-conexao").textContent = "";
@@ -1212,10 +1230,11 @@ async function restaurarSessaoSalva() {
                 void sincronizarAposRestaurarPainel();
             }
         } else if (resultado.erro) {
-            mostrarMensagemLogin(resultado.erro);
+            document.getElementById("mensagem-inicial").textContent = resultado.erro;
         }
     } catch (erro) {
-        mostrarMensagemLogin(erro.message || "Não foi possível restaurar a sessão.");
+        document.getElementById("mensagem-inicial").textContent =
+            erro.message || "Não foi possível restaurar a sessão.";
     }
 }
 

@@ -36,7 +36,7 @@ network_discovery.py            Anúncio mDNS do servidor na rede local
 cliente_windows/
   main.py                       Ponte Python da janela Windows para a API
   session_security.py           Proteção DPAPI dos dados da sessão no Windows
-  interface/                    Interface compartilhada pelos clientes nativos
+  interface/                    Interface e logo compartilhadas pelos clientes nativos
 cliente_mobile/
   app/src/main/java/            Atividade Android, cliente HTTP e ponte JavaScript
   app/build.gradle              Configuração e versão do aplicativo Android
@@ -68,20 +68,21 @@ O token da API expira após sete dias. Os clientes usam `/api/v1/auth/login` par
 
 `cliente_windows/main.py` implementa os métodos expostos ao JavaScript do PyWebView. A interface chama `restaurar_sessao` para ler a sessão local; a restauração deve permanecer independente da rede para não atrasar a abertura do painel. Depois da abertura, `sincronizar` tenta atualizar os dados com a API.
 
-O token da sessão é protegido pelo Windows DPAPI. A senha não é salva: o login offline compara a senha informada com um hash local. A sessão e os dados ficam em `%LOCALAPPDATA%\PalcoEmCena\ClienteWindows` no executável empacotado. O cache offline é somente para leitura; operações de escrita exigem conexão.
+Sem sessão salva, o cliente abre uma tela inicial pública; o usuário escolhe fazer login quando tiver uma conta. O primeiro login online não depende de cache preexistente: o servidor valida as credenciais e o cliente abre o painel mesmo se a primeira sincronização falhar. Nesse caso, os dados sincronizados ainda não estarão disponíveis; para acesso offline, é necessário que o dispositivo já tenha cache. O token da sessão é protegido pelo Windows DPAPI. A senha não é salva: o login offline compara a senha informada com um hash local. A sessão e os dados ficam em `%LOCALAPPDATA%\PalcoEmCena\ClienteWindows` no executável empacotado. O cache offline é somente para leitura; operações de escrita exigem conexão.
 
 ### Android
 
-`MainActivity.java` cria o WebView e conecta a interface à `MobileApiBridge`. `ApiClient.java` faz as chamadas HTTP, e `LanServerDiscovery.java` localiza o servidor anunciado por mDNS. `SecureStore` protege a sessão e o cache com AES-GCM e uma chave do Android Keystore. A sincronização é executada em segundo plano, e o resultado é enviado à interface por meio de um callback.
+`MainActivity.java` cria o WebView e conecta a interface à `MobileApiBridge`. `ApiClient.java` faz as chamadas HTTP, e `LanServerDiscovery.java` localiza o servidor anunciado por mDNS. Sem sessão salva, o app inicia em uma tela pública e oferece o formulário de login sob demanda. Um primeiro login online pode abrir o painel sem cache preexistente; a autenticação depende do servidor, e o cache é criado quando a sincronização inicial funciona. `SecureStore` protege a sessão e o cache com AES-GCM e uma chave do Android Keystore. A sincronização é executada em segundo plano, e o resultado é enviado à interface por meio de um callback.
 
 ### Interface compartilhada
 
-`cliente_windows/interface/` contém `index.html`, `app.js` e os estilos usados tanto pelo cliente Windows quanto pelo Android. `android-bridge.js` adapta as chamadas assíncronas do Android; no Windows, o PyWebView expõe diretamente a API Python. Mantenha os dois clientes compatíveis ao alterar os nomes e formatos dos métodos.
+`cliente_windows/interface/` contém `index.html`, `app.js`, os estilos e `logo-teatro.jpeg`, usados tanto pelo cliente Windows quanto pelo Android. A mesma logo também é a origem do ícone `.ico` do executável Windows e do ícone adaptativo Android. `android-bridge.js` adapta as chamadas assíncronas do Android; no Windows, o PyWebView expõe diretamente a API Python. Mantenha os dois clientes compatíveis ao alterar os nomes e formatos dos métodos.
 
 Decisões que devem ser preservadas:
 
 - Servidor e clientes são processos e componentes separados.
 - O servidor é a autoridade final para identidade, permissões e gravações.
+- O login online não exige cache anterior; o acesso offline exige dados sincronizados salvos no dispositivo.
 - O cache local permite consulta offline, mas não aceita gravações offline.
 - A sessão abre a partir do armazenamento local; a sincronização deve ocorrer depois, sem bloquear a apresentação inicial do painel.
 - A descoberta automática usa a rede local e não substitui autenticação.

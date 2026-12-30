@@ -24,6 +24,7 @@ if errorlevel 1 (
     --onedir ^
     --windowed ^
     --name PalcoEmCenaWindows ^
+    --icon "cliente_windows\assets\palco-em-cena.ico" ^
     --add-data "cliente_windows\interface;interface" ^
     --collect-all webview ^
     --collect-submodules clr_loader ^

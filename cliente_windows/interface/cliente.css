@@ -42,6 +42,13 @@ body {
     text-decoration: none;
 }
 
+.brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    object-fit: cover;
+}
+
 .cliente-header-acoes {
     display: flex;
     align-items: center;
@@ -105,6 +112,14 @@ body {
     padding: 25px 0;
 }
 
+.cliente-logo {
+    display: block;
+    width: min(220px, 55%);
+    height: auto;
+    margin-bottom: 24px;
+    border-radius: 18px;
+}
+
 .cliente-apresentacao h1 {
     max-width: 600px;
     margin: 18px 0;
@@ -138,13 +153,53 @@ body {
     font-size: 14px;
 }
 
+.cliente-entrada-card {
+    width: 100%;
+    padding: 35px;
+}
+
+.cliente-entrada-card h2 {
+    margin: 18px 0 8px;
+    font-size: 28px;
+}
+
+.cliente-entrada-card > p {
+    margin: 0 0 24px;
+    line-height: 1.7;
+}
+
+.cliente-entrada-cadastro {
+    margin: 18px 0 0 !important;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.cliente-mensagem-inicial {
+    margin-top: 16px;
+    color: var(--danger);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.cliente-mensagem-inicial:empty {
+    display: none;
+}
+
 .cliente-login-card {
     width: 100%;
     padding: 35px;
 }
 
 .cliente-login-titulo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     margin-bottom: 28px;
+}
+
+.cliente-login-titulo .button {
+    width: auto;
+    margin: 0 0 20px;
 }
 
 .cliente-login-titulo h2 {
@@ -917,6 +972,11 @@ button:disabled {
         padding: 15px 0;
     }
 
+    .cliente-logo {
+        width: min(150px, 42%);
+        margin-bottom: 18px;
+    }
+
     .cliente-apresentacao h1 {
         font-size: 34px;
     }
@@ -926,6 +986,10 @@ button:disabled {
     }
 
     .cliente-login-card {
+        padding: 25px;
+    }
+
+    .cliente-entrada-card {
         padding: 25px;
     }
 

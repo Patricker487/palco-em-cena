@@ -18,7 +18,7 @@
     <header class="topbar">
         <div class="header-left">
             <a class="brand" href="#" id="marca-inicio" aria-label="Palco em Cena">
-                <span class="brand-mark">P</span>
+                <img class="brand-logo" src="logo-teatro.jpeg" alt="">
                 <span>Palco em Cena</span>
             </a>
 
@@ -49,10 +49,11 @@
     </header>
 
     <main class="container" id="conteudo-principal" tabindex="-1">
-        <section id="tela-login" class="cliente-auth-layout">
+        <section id="tela-boas-vindas" class="cliente-auth-layout" aria-labelledby="titulo-boas-vindas">
             <div class="cliente-apresentacao">
+                <img class="cliente-logo" src="logo-teatro.jpeg" alt="Palco em Cena">
                 <span class="eyebrow">AVALIAÇÃO E EVOLUÇÃO ARTÍSTICA</span>
-                <h1>Cada apresentação é uma oportunidade de evoluir.</h1>
+                <h1 id="titulo-boas-vindas">Cada apresentação é uma oportunidade de evoluir.</h1>
                 <p class="muted">
                     Acompanhe apresentações, avaliações e o desenvolvimento artístico dos participantes.
                 </p>
@@ -62,11 +63,41 @@
                 </div>
             </div>
 
+            <div class="panel cliente-entrada-card">
+                <span class="tag">Palco em Cena</span>
+                <h2>Bem-vindo!</h2>
+                <p class="muted">
+                    Entre com sua conta para acessar suas turmas, apresentações e avaliações.
+                    É necessário conectar-se ao servidor para validar o acesso e atualizar os dados.
+                </p>
+                <button type="button" id="botao-abrir-login" class="button button-primary full">
+                    Já tenho uma conta · Fazer login
+                </button>
+                <p class="cliente-entrada-cadastro">
+                    Ainda não tem uma conta? Solicite o cadastro à administração do teatro.
+                </p>
+                <div id="mensagem-inicial" class="cliente-mensagem-inicial" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <section id="tela-login" class="cliente-auth-layout" hidden aria-labelledby="titulo-login">
+            <div class="cliente-apresentacao">
+                <img class="cliente-logo" src="logo-teatro.jpeg" alt="Palco em Cena">
+                <span class="eyebrow">ACESSO À SUA CONTA</span>
+                <h1 id="titulo-login">Continue sua jornada artística.</h1>
+                <p class="muted">
+                    Conecte-se ao servidor para entrar e sincronizar seus dados.
+                </p>
+            </div>
+
             <div class="panel cliente-login-card">
                 <div class="cliente-login-titulo">
+                    <button type="button" id="botao-voltar-inicial" class="button button-quiet">
+                        ← Voltar
+                    </button>
                     <span class="tag">Área de acesso</span>
-                    <h2>Bem-vindo!</h2>
-                    <p class="muted">Entre com sua conta para continuar.</p>
+                    <h2>Fazer login</h2>
+                    <p class="muted">Use a conta cadastrada pela administração.</p>
                 </div>
 
                 <form id="form-login">
@@ -90,7 +121,7 @@
                 </form>
 
                 <div class="cliente-login-rodape">
-                    <span>O cadastro de usuários é realizado pela administração do teatro.</span>
+                    <span>O cadastro de usuários é realizado pela administração do teatro. O acesso offline só fica disponível após uma sincronização neste dispositivo.</span>
                 </div>
             </div>
         </section>

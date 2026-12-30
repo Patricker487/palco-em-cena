@@ -162,6 +162,82 @@ class ClientSessionTests(unittest.TestCase):
         self.assertNotIn(token.encode("utf-8"), saved_token)
         self.assertNotIn(self.usuario["email"].encode("utf-8"), saved_token)
 
+    def test_first_online_login_creates_cache_without_existing_cache(self):
+        login_response = Mock()
+        login_response.ok = True
+        login_response.json.return_value = {
+            "token": "token-primeiro-login",
+            "usuario": self.usuario,
+        }
+        sync_response = Mock()
+        sync_response.json.return_value = {
+            "usuario": self.usuario,
+            "dados": {
+                "turmas": [],
+                "apresentacoes": [],
+                "avaliacoes": [],
+                "usuarios": [],
+            },
+            "sincronizado_em": "2026-12-30T12:00:00+00:00",
+        }
+
+        with (
+            patch.object(windows_client, "API_URL", "http://127.0.0.1:5000"),
+            patch.object(
+                windows_client.requests,
+                "post",
+                return_value=login_response
+            ) as post,
+            patch.object(
+                windows_client.requests,
+                "get",
+                return_value=sync_response
+            ) as get
+        ):
+            result = self.api.login(self.usuario["email"], "senha-valida")
+
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["modo"], "online")
+        self.assertTrue(result["sincronizacao"]["sucesso"])
+        self.assertEqual(
+            self.api.carregar_cache(self.usuario["id"])["dados"]["turmas"],
+            []
+        )
+        post.assert_called_once()
+        get.assert_called_once()
+
+    def test_first_online_login_opens_app_if_initial_sync_fails(self):
+        login_response = Mock()
+        login_response.ok = True
+        login_response.json.return_value = {
+            "token": "token-primeiro-login",
+            "usuario": self.usuario,
+        }
+
+        with (
+            patch.object(windows_client, "API_URL", "http://127.0.0.1:5000"),
+            patch.object(
+                windows_client.requests,
+                "post",
+                return_value=login_response
+            ),
+            patch.object(
+                windows_client.requests,
+                "get",
+                side_effect=windows_client.requests.exceptions.ConnectionError(
+                    "sync indisponível"
+                )
+            )
+        ):
+            result = self.api.login(self.usuario["email"], "senha-valida")
+
+        self.assertTrue(result["sucesso"])
+        self.assertEqual(result["usuario"]["id"], self.usuario["id"])
+        self.assertFalse(result["sincronizacao"]["sucesso"])
+        self.assertTrue(result["sincronizacao"]["pode_sincronizar"])
+        self.assertIn("sync indisponível", result["sincronizacao"]["erro"])
+        self.assertIsNone(self.api.carregar_cache(self.usuario["id"]))
+
     def test_expired_token_restores_cache_and_removes_token(self):
         token = "token-expirado"
         cache = {

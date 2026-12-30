@@ -91,6 +91,7 @@ palco-em-cena/
 │       ├── app.js
 │       ├── cliente.css
 │       ├── index.html
+│       ├── logo-teatro.jpeg
 │       └── css/
 │           └── style.css
 │
@@ -212,7 +213,7 @@ cliente_windows\.venv\Scripts\python.exe -m pip install -r cliente_windows\requi
 .\build_windows.bat
 ```
 
-O cliente e seus arquivos de suporte serão gerados em `dist/PalcoEmCenaWindows/`. Distribua a pasta inteira, não somente o executável. O cliente se conecta ao servidor web; o endereço padrão é `http://127.0.0.1:5000` e pode ser alterado por `PALCO_API_URL`.
+O cliente e seus arquivos de suporte serão gerados em `dist/PalcoEmCenaWindows/`. Distribua a pasta inteira, não somente o executável. O ícone do executável usa `cliente_windows/assets/palco-em-cena.ico`, derivado da logo do projeto. O cliente se conecta ao servidor web; o endereço padrão é `http://127.0.0.1:5000` e pode ser alterado por `PALCO_API_URL`.
 
 O cache e as credenciais offline do aplicativo empacotado ficam em `%LOCALAPPDATA%\PalcoEmCena\ClienteWindows`, fora dos arquivos temporários do PyInstaller.
 
@@ -258,7 +259,7 @@ Baixe o APK Android na página Releases e abra-o no celular. Se solicitado, auto
    - No Windows, extraia o pacote completo do cliente e execute `PalcoEmCenaWindows.exe`.
    - No Android, instale o APK. O celular e o computador servidor precisam estar na mesma rede local para a descoberta automática.
    - Também é possível acessar a aplicação web pelo endereço do servidor, por exemplo, `http://192.168.1.10:5000`.
-3. **Entre com sua conta.** No primeiro acesso, o servidor precisa estar disponível para validar o e-mail e a senha. O administrador é responsável por criar as contas.
+3. **Na tela inicial, escolha “Já tenho uma conta · Fazer login”.** Não é necessário ter cache salvo para o primeiro login: com o servidor acessível, informe o e-mail e a senha cadastrados pela administração. O cache local é criado após a primeira sincronização. Sem servidor, o app continua abrindo na tela inicial; para entrar offline, é necessário que já existam dados sincronizados neste dispositivo.
 4. **Use as opções liberadas para seu perfil.** Administradores gerenciam contas, professores trabalham com turmas, apresentações e avaliações, e alunos consultam seus resultados.
 5. **Nas próximas aberturas**, os clientes Windows e Android restauram a sessão e mostram os dados locais antes de iniciar a sincronização em segundo plano. Sem conexão, os dados da última sincronização continuam disponíveis para consulta; para fazer alterações, é necessário conectar-se ao servidor.
 6. **Em dispositivos compartilhados, selecione Sair.** Isso desativa a restauração automática da sessão. O cache local permanece disponível para um próximo login no mesmo dispositivo.
@@ -332,14 +333,14 @@ O Palco em Cena foi desenvolvido com uma interface adaptável a diferentes taman
 
 O projeto Android fica em `cliente_mobile/` e consome a API existente; ele não inicia nem incorpora o servidor. O aplicativo reutiliza `cliente_windows/interface/`, a mesma interface responsiva do cliente Windows, em um WebView nativo. O servidor anuncia `_palcoemcena._tcp.local.` por mDNS. O aplicativo procura esse serviço na rede local, verifica `/api/v1/status` e usa `/api/v1/auth/login` e `/api/v1/sync`. Não é necessário configurar o endereço IP no celular. O aplicativo requer Android 8.0 ou posterior.
 
-Abra `cliente_mobile/` no Android Studio, instale o Android SDK 35 e selecione **Build > Build Bundle(s) / APK(s) > Build APK(s)**. O APK de depuração será gerado em `cliente_mobile/app/build/outputs/apk/debug/app-debug.apk`. Para compilar pela linha de comando, configure o JDK 17 ou posterior:
+Abra `cliente_mobile/` no Android Studio, instale o Android SDK 35 e selecione **Build > Build Bundle(s) / APK(s) > Build APK(s)**. O ícone adaptativo do app usa a logo do projeto. O APK de depuração será gerado em `cliente_mobile/app/build/outputs/apk/debug/app-debug.apk`. Para compilar pela linha de comando, configure o JDK 17 ou posterior:
 
 ```powershell
 cd cliente_mobile
 .\gradlew.bat assembleDebug
 ```
 
-O aplicativo oferece as mesmas telas e operações do cliente Windows, respeitando o perfil autorizado pela API. A sessão é restaurada automaticamente ao abrir o app; o painel exibe primeiro os dados locais, e a sincronização com o servidor ocorre em segundo plano. O token e o cache local são protegidos por AES-GCM com uma chave do Android Keystore. A senha não é armazenada. O cache mais recente fica disponível somente para consulta quando não há conexão. O botão **Sair** desativa a restauração automática sem apagar os dados locais. Os tokens expiram após sete dias; se isso acontecer sem conexão, o app permanece no modo offline até que o usuário faça login novamente. Como a sessão é retomada sem solicitar a senha, proteja o dispositivo e use **Sair** em aparelhos compartilhados. O APK é uma versão de depuração para testes, não uma versão de lançamento. A descoberta automática exige que o celular e o servidor estejam na mesma rede local e que o tráfego multicast do mDNS seja permitido.
+O aplicativo oferece as mesmas telas e operações do cliente Windows, respeitando o perfil autorizado pela API. Um primeiro login online não depende de cache existente; o cache é criado quando a sincronização inicial funciona. A sessão é restaurada automaticamente ao abrir o app; quando há cache, o painel o exibe primeiro e a sincronização com o servidor ocorre em segundo plano. O token e o cache local são protegidos por AES-GCM com uma chave do Android Keystore. A senha não é armazenada. O cache mais recente fica disponível somente para consulta quando não há conexão. O botão **Sair** desativa a restauração automática sem apagar os dados locais. Os tokens expiram após sete dias; se isso acontecer sem conexão, o app permanece no modo offline até que o usuário faça login novamente. Como a sessão é retomada sem solicitar a senha, proteja o dispositivo e use **Sair** em aparelhos compartilhados. O APK é uma versão de depuração para testes, não uma versão de lançamento. A descoberta automática exige que o celular e o servidor estejam na mesma rede local e que o tráfego multicast do mDNS seja permitido.
 
 O app aceita endereços HTTP para servidores locais, mas o tráfego HTTP não é criptografado. Use HTTPS fora de uma rede local confiável.
 

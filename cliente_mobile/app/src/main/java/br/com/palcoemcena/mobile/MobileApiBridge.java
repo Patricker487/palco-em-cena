@@ -77,11 +77,11 @@ final class MobileApiBridge {
             if (error.getStatusCode() == 401) {
                 token = null;
             }
-            return loginWithCachedData(normalizedEmail, error.getMessage());
+            return loginAfterSyncFailure(normalizedEmail, error.getMessage());
         } catch (IOException error) {
-            return loginWithCachedData(normalizedEmail, error.getMessage());
+            return loginAfterSyncFailure(normalizedEmail, error.getMessage());
         } catch (JSONException error) {
-            return loginWithCachedData(
+            return loginAfterSyncFailure(
                     normalizedEmail,
                     "O servidor retornou dados de sincronização inválidos."
             );
@@ -240,7 +240,9 @@ final class MobileApiBridge {
                         : connectionError;
                 return failure(
                         message + " Verifique se o computador está ligado, se ambos estão "
-                                + "na mesma rede Wi-Fi e tente novamente."
+                                + "na mesma rede Wi-Fi e tente novamente. No primeiro acesso, "
+                                + "é necessário conectar ao servidor; o acesso offline só fica "
+                                + "disponível após uma sincronização."
                 );
             }
 
@@ -257,7 +259,7 @@ final class MobileApiBridge {
         }
     }
 
-    private String loginWithCachedData(String email, String connectionError) {
+    private String loginAfterSyncFailure(String email, String connectionError) {
         try {
             JSONObject cache = store.loadCacheForEmail(email);
             if (cache != null) {
@@ -273,12 +275,14 @@ final class MobileApiBridge {
             if (user != null && token != null) {
                 store.saveSession(user, token);
             }
+            String aviso = connectionError == null || connectionError.isEmpty()
+                    ? "A autenticação foi concluída, mas os dados ainda não foram sincronizados."
+                    : "A autenticação foi concluída, mas a sincronização falhou: "
+                            + connectionError;
             return loginResult(
                     "online",
                     user,
-                    failedSync(connectionError == null
-                            ? "Não foi possível carregar os dados sincronizados."
-                            : connectionError)
+                    failedSync(aviso)
             );
         } catch (IOException | JSONException error) {
             token = null;

@@ -421,7 +421,10 @@ class PalcoAPI:
             return {
                 "sucesso": False,
                 "modo": "sem_cache",
-                "erro": str(erro),
+                "erro": (
+                    "A autenticação foi concluída, mas a sincronização falhou: "
+                    f"{erro}"
+                ),
                 "pode_sincronizar": bool(self.token),
                 "dados": {
                     "turmas": [],
